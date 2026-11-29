@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Provision the development-only Mosquitto password file (C-W02-01).
+# Provision the development-only Mosquitto password file.
 #
 # The output file infra/mosquitto/passwd is git-ignored and never
 # committed. This script is the single reproducible provisioning step:

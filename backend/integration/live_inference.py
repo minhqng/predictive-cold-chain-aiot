@@ -45,7 +45,8 @@ MODEL_VERSION_ENV = "COLDGUARD_DEMO_MODEL_VERSION"
 CHAMBER_FIELDS = ("t1_c", "t3_c", "t4_c")  # CENTER, BOTTOM, NEAR_DOOR
 # role_map.observed_rig: t1=CHAMBER_CENTER t2=TEC_HOT_SIDE t3=CHAMBER_BOTTOM t4=CHAMBER_NEAR_DOOR.
 # The as-built probe contract assigns the SPARE ROM to CHAMBER_NEAR_DOOR
-# (firmware/main/coldguard_config.h:282-284, evidence/A/W07/probe-identification-v0.md),
+# (firmware/main/coldguard_config.h:282-284; historical dossier
+# evidence/A/W07/probe-identification-v0.md at pinned revision 15026bb),
 # and the device frame transports its reading as raw_spare_c. The mapping is
 # bound to the host role registry cg_probe_roles / position_of_rom
 # and refuses any other ROM.
