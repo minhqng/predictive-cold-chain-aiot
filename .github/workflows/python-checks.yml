@@ -105,4 +105,4 @@ jobs:
       - name: Pinned research replay (frozen contracts, needs full history)
         run: |
           cd ml
-          python scripts/replay_research_evidence.py
+          python scripts/replay_research_evidence.py --test --out "$RUNNER_TEMP/replay-out"
