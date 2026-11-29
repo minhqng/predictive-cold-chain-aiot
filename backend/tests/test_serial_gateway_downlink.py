@@ -44,7 +44,7 @@ from scripts.serial_gateway import pump as member_pump
 from tests.command_testkit import make_command
 
 BACKEND = Path(__file__).resolve().parents[1]
-FIXTURE = BACKEND.parent / "evidence/A/W05/schema-fixture.json"
+FIXTURE = BACKEND / "fixtures" / "firmware-telemetry.json"
 DEVICE = "coldguard-001"
 TOPIC = f"coldguard/{DEVICE}/telemetry"
 UUID_ID = "00000000-0000-4000-8000-00000000000e"

@@ -41,7 +41,7 @@ from scripts.serial_gateway import translate
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 FIXTURE_V0 = BACKEND_DIR / "fixtures" / "telemetry_v0.json"
-MEMBER_A_FIXTURE = BACKEND_DIR.parent / "evidence" / "A" / "W05" / "schema-fixture.json"
+FIRMWARE_TELEMETRY_FIXTURE = BACKEND_DIR / "fixtures" / "firmware-telemetry.json"
 
 needs_real_db = pytest.mark.skipif(
     not os.environ.get("COLDGUARD_TEST_DATABASE_URL"),
@@ -185,7 +185,7 @@ def _seed_schema1(engine, device, boot, seq, received_at, run_id):
 
 
 def _seed_schema2(engine, device, seq, received_at, run_id):
-    fields = json.loads(MEMBER_A_FIXTURE.read_text(encoding="utf-8"))["fields"]
+    fields = json.loads(FIRMWARE_TELEMETRY_FIXTURE.read_text(encoding="utf-8"))["fields"]
     fields.update(device_id=device, boot_id=uuid4().hex, seq=seq, run_id=run_id)
     frame = ("#CG TELEM " + " ".join(f"{k}={v}" for k, v in fields.items())).encode()
     wire = translate(

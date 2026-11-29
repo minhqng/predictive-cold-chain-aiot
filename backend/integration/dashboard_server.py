@@ -98,29 +98,22 @@ CONTROL_POST_ROUTES = {
 TOPIC_TELEM = f"coldguard/{DEVICE}/telemetry"
 TOPIC_DIAG = f"coldguard/{DEVICE}/leader-diag"
 
-# Recalibrated 2026-11-13 from the owner's live physical observation
-# (door confirmed CLOSED while raw=0 held steady with zero new edges —
-# three consistent reports today). Supersedes the earlier raw0=OPEN
-# attestation note. Consequence, tracked honestly: the delivered
-# CG_DOOR_RAW_OPEN_LEVEL=0 makes the device-side door_open (and the three
-# door features) INVERTED versus physical reality until Member A's constant
-# is corrected through the auditable staging build and flashed with owner GO.
+# The as-built MC-38 contact reads raw 0 when closed. The default firmware
+# configuration interprets raw 0 as open, while the supervised firmware uses
+# raw 1. Decode the recorded raw level with session attestation across profiles.
 DOOR_RAW_OPEN = 1
 # Owner-confirmed ROM of the fourth probe (near-door position).
 T4_ROM = "283BE5C9000000A9"
-# Interlock display label (honesty rule): the as-built hardware has NO
-# separate U6 interlock (owner design decision 2026-11-13); the dashboard
-# says NOT FITTED — it never claims a fitted or closed contact. Overridable
-# for a future build that carries a real loop.
+# The as-built hardware has no dedicated U6 interlock. Only override the
+# default display label for a separately verified installation.
 INTERLOCK_LABEL = os.environ.get(
     "CG_INTERLOCK_LABEL",
     "NOT FITTED — owner design decision (supervised operation)")
-# CG_LEADER_SYNC_STALE_MS (delivered constant): the device drops its anchor
-# fail-closed without a fresh accepted sync inside this window.
+# Match the firmware clock-anchor expiry window, CG_LEADER_SYNC_STALE_MS.
 SYNC_STALE_S = 60.0
 # Freshness budget for presenting a frame as current.
 FRAME_MAX_AGE_S = 15.0
-# Delivered constants for the latency model (reported, not changed).
+# Firmware debounce interval for the door latency model.
 DEBOUNCE_MS = 50
 POLL_MAX_GAP_MS = 15
 
@@ -445,8 +438,7 @@ class EvidenceState:
     def door_latency(self) -> dict:
         with self._lock:
             edges = [dict(e) for e in self.door_edges]
-        # Enrich with the delivered API's own persistence timing (Member C
-        # backend_received_at per seq) via the passthrough - no member change.
+        # Join backend persistence timestamps by device sequence number.
         api_rows = {}
         try:
             request = urllib.request.Request(
@@ -531,16 +523,11 @@ def _db_url() -> str | None:
 
 
 def series_view(minutes: int) -> dict:
-    """Real historical series for the thermal chart, Leader-corrected.
+    """Read the thermal chart series from the backend's timestamped frames.
 
-    Decoded values come from the delivered backend API (no member change),
-    paged with start_time/order=asc to cover the whole window. The door raw
-    level and the T4 spare probe are re-derived from each frame's OWN text
-    (the device's bytes), so the chart's door markers use the recalibrated
-    polarity and per-boot attestation - never the device's inverted
-    door_open mapping, and never T2 as a chamber value. Events are computed
-    at full resolution; the plot points are stride-sampled only when the
-    window exceeds the API page cap, always keeping transition frames.
+    Use raw door polarity with per-boot attestation and derive the near-door
+    temperature from the SPARE ROM. T2 measures the TEC hot side. Compute
+    events at full resolution and preserve transitions when sampling the plot.
     """
     minutes = max(1, min(120, minutes))
     now = _now()

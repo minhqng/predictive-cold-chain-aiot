@@ -413,18 +413,11 @@ def _framed_records(framer, chunk):
 def pump_leader(stream, publisher, *, topic, stop, bridge, poll_operator=None,
                 on_recovery_observation=None, on_boot_transition=None,
                 clear_owner=None, status=None, recovery=None):
-    """The delivered Member C telemetry loop, hosted by this Leader
-    entrypoint so CMDACK frames can take the opt-in bridge branch. Member
-    semantics (framing, translation, provenance retention, discards) run
-    through the member's own code paths, called unchanged.
+    """Route serial telemetry, command acknowledgments and diagnostics.
 
-    Leader addition: the member pump discards non-TELEM/CMDACK #CG frames
-    (SAMPLE/PZEM/BOOT and other source records) because they carry their own
-    contracts. Those same frames are the device's own hardware-health
-    evidence (BME280 state/reason, PZEM Modbus discovery, boot provenance),
-    so while the member contract stays untouched, this entrypoint mirrors
-    each discarded frame verbatim to the device's .../leader-diag topic for
-    out-of-band inspection on a Leader-owned runtime topic.
+    Reuse the backend's frame parser and telemetry translation. Forward raw
+    SAMPLE, PZEM and BOOT records on the existing ``leader-diag`` topic so
+    consumers can inspect hardware state and boot provenance directly.
     """
     framer = SerialFramer()
     bridge.poll_operator = poll_operator

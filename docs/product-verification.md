@@ -28,7 +28,7 @@ physical interlock. See [firmware profiles and safety](runtime-operation.md#firm
 for the default behavior and the scope of the attended commissioning exception.
 
 The owner wiring record and the current firmware and host mappings govern
-live interpretation. The [original measurement design](01-physical-measurement-correctness-contract.md)
+live interpretation. The [original measurement design](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/01-physical-measurement-correctness-contract.md)
 and the [historical commissioning write-up](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/06-tec-commissioning-safety-and-limits.md)
 contain earlier channel assumptions.
 
@@ -44,29 +44,50 @@ contain earlier channel assumptions.
   discrepancy between the dataset manifest and trainer. Evidence-owner
   approval is open. Field accuracy, comparative control benefit and production
   eligibility require separate evidence.
-- [Synthetic risk artifact](../ml/reports/W15/model/) and
-  [experiment report](../ml/reports/W15/A3-report.md). The versioned synthetic
-  risk model supports the research pathway. It uses a separate schema and
-  objective from Temp60.
-- [Verification and experiment contract](03-verification-experiments-demo-coldguard.md)
-  describes physical and scientific acceptance criteria.
+- [W15 synthetic risk artifact and manifest](../ml/reports/W15/model/) and
+  [historical experiment report](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/ml/reports/W15/A3-report.md).
+  W15 uses a separate schema and objective from Temp60. It produces a risk
+  score for synthetic software experiments and has no real calibration
+  population or frozen operating threshold.
+
+Physical acceptance requires an instrumented trial on the identified firmware
+and hardware configuration. Compare requested state, device ACK, applied duty,
+valid current and thermal response for the same run and boot. Scientific
+evaluation requires a locked data split, a persistence baseline and comparable
+independent runs for reactive and predictive control. Record aborted and
+invalid runs and preserve their predefined exclusion criteria. The [original
+verification and experiment contract](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/03-verification-experiments-demo-coldguard.md)
+records the campaign design.
 
 ## Replay the frozen research package
 
-From the repository root, run the verifier and original integrity tests with
-the locked ML environment. Set `REPLAY_OUTPUT` to an unused absolute directory
-outside the checkout.
+Run the verifier and original integrity tests with the locked ML environment.
+The checkout must contain the Git objects for the [pinned source
+revision](https://github.com/minhqng/predictive-cold-chain-aiot/tree/15026bb72f870a9fe0d5e5e9086cffdaf86d8786).
+Set `REPLAY_OUTPUT` to an unused absolute directory outside the checkout.
 
 ```bash
 cd ml
 uv run --locked --extra test python scripts/replay_research_evidence.py --test --out "$REPLAY_OUTPUT"
 ```
 
+For a shallow checkout or a source-only distribution, pass
+`--source-root "$HISTORICAL_SOURCE"`. This must be the root of a separately
+extracted source tree at the pinned revision, with the original repository
+relative paths and bytes. For example, export it with
+`git archive --format=zip --output=<absolute-zip-path> 15026bb72f870a9fe0d5e5e9086cffdaf86d8786`
+from a checkout containing the commit, and extract the ZIP outside the product
+checkout. The verifier, manifest, and original replay tests are pinned by
+SHA-256. Ordinary product operation uses the checked-in models and configuration.
+
 The replay uses the package's original contract bytes. Three
 [contract snapshots](../evidence/research-contracts/) come from source
 `181089b9b7bc679a4798a7b34524e6eceb83678a`; their SHA-256 values are
 pinned by the frozen manifest. The verifier reports declared unavailable inputs
-separately. The current specifications remain in [docs](./).
+separately. Use the original source export to execute full historical ML
+delivery and analysis tests under its locked environment. For the W23
+integrity and reproducibility tests, use the replay command above so the
+three earlier contract versions are materialized before pytest runs.
 
 ## Firmware lineage and physical evidence
 
@@ -79,8 +100,10 @@ Existing isolated image SHA-256 values identify the software build outputs.
 | TEC200 | `526948097c5008c1980071ef4b3a2a4363b0043ed38c047e3fa246db9245a1d1` |
 | TEC1000 | `e27ec648cd67dfc9edacf9b749dc4ad4ea9e7210de712117f9ee63ace64fd32f` |
 
-The [historical commissioning record](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/firmware/commissioning/staging-ai-final-20261113/README.md)
-documents an earlier image and its bench observations. The submitted prototype
+The [historical hardware baseline](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/leader-integration/hardware-baseline.md)
+records a 7.91 A supervised bench observation on the earlier image with
+SHA-256 `def89390f102fe248eb177d9a8349b9e297e7413cc928d3896892f0aeebf5623`.
+The submitted prototype
 was demonstrated on hardware. The listed consolidated image hashes identify
 software build outputs. Physical revalidation of these images remains open
 because the submitted hardware is unavailable.
@@ -111,8 +134,9 @@ uv run --locked --extra test --extra gateway --extra inference python -m pytest 
   tests/test_broker_security.py tests/test_model_artifact_contract.py
 ```
 
-Run the ML CLI regression from `ml/` so the subprocesses receive the locked
-XGBoost installation and ML modules. Report external-data skips separately.
+Run the historical ML CLI regression from `ml/` in the pinned source export
+so the subprocesses receive the required report inputs, locked XGBoost
+installation and ML modules. Report external-data skips separately.
 
 ```bash
 uv run --locked --extra test python -m pytest -q -rs \
@@ -128,15 +152,13 @@ The supported integrated runtime is the checkout, with its firmware profiles,
 host launchers and model artifacts. The backend wheel contains the service
 package under `backend/src` and supports backend-only deployment.
 
-## Historical delivery records
+## Source provenance
 
-[Delivery ledgers](https://github.com/minhqng/predictive-cold-chain-aiot/tree/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/leader-delivery),
-[integration mapping](https://github.com/minhqng/predictive-cold-chain-aiot/tree/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/premerge)
-and [source synchronization records](https://github.com/minhqng/predictive-cold-chain-aiot/tree/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/owner-integration/source-sync)
-are anchored to the integrated source revision. They record contributor
-provenance, branch reconciliation and historical test scope. Use the
-qualification commands above for the current product. Scientific datasets,
-pinned contract inputs and their provenance follow their own manifests.
+The integrated source revision preserves contributor history. The
+[original architecture](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/00-project-scope-architecture.md)
+and [closed-loop contracts](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/02-aiot-closed-loop-engineering.md)
+record the design intent. The [release source ledger](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/leader-integration/provenance.md)
+records earlier source reconciliation and contributor provenance.
 
 Obtain owner approval for Temp60 and for the supervised active mode and
 TEC1000 operating envelope before enabling supervised active operation.

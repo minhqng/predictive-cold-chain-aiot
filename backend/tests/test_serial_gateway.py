@@ -25,7 +25,7 @@ from scripts.serial_gateway import (
 from tests.mqtt_testkit import has_test_db, has_test_mqtt, make_test_config, mqtt_params, wait_for
 
 BACKEND = Path(__file__).resolve().parents[1]
-FIXTURE = BACKEND.parent / "evidence/A/W05/schema-fixture.json"
+FIXTURE = BACKEND / "fixtures" / "firmware-telemetry.json"
 DEVICE = "coldguard-001"
 TOPIC = f"coldguard/{DEVICE}/telemetry"
 RECEIVED = datetime(2026, 10, 30, tzinfo=timezone.utc)

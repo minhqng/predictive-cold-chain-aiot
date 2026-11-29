@@ -1,4 +1,4 @@
-"""Leader-owned host clock verification (portable across hosts).
+"""Verify the host clock before anchoring device command time.
 
 The PC system clock is the ColdGuard time authority - on whatever host runs
 the stack, not one particular machine. This module verifies the running
@@ -8,7 +8,7 @@ device time for command admission:
 - ``VERIFIED``: the host's timezone-aware UTC is within the configured
   tolerance of a reachable trusted NTP source;
 - ``UNVERIFIED``: no trusted source answered (offline or wrong clock) - the
-  caller must NOT anchor device time, and the device keeps the delivered
+  caller must NOT anchor device time, and the device keeps its
   fail-closed EPOCH_UNSYNCHRONIZED behavior. Being offline never grants
   control.
 

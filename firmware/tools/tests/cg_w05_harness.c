@@ -912,7 +912,7 @@ int main(void)
 
     /* One realistic frame, printed verbatim so the Python schema tests parse the
      * bytes the formatter actually produces instead of a hand-written imitation.
-     * This is the source of evidence/A/W05/schema-fixture.json. */
+     * This generates backend/fixtures/firmware-telemetry.json. */
     {
         fixture_t fx;
         char line[CG_TELEMETRY_LINE_MAX];

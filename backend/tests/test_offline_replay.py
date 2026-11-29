@@ -15,7 +15,7 @@ from scripts.serial_gateway import translate
 from tests.command_testkit import utcnow
 from tests.mqtt_testkit import has_test_mqtt, make_test_config, mqtt_params, wait_for
 from tests.test_command_publisher import _connect
-from tests.test_migration_w05 import MEMBER_A_FIXTURE
+from tests.test_migration_w05 import FIRMWARE_TELEMETRY_FIXTURE
 from tests.test_twin import _history, _payload, _twin
 
 
@@ -65,7 +65,7 @@ def test_offline_buffer_replay_preserves_evidence_and_current_boot(db_engine):
             )
         send(sample(103, old_boot, replay=True))
         send(sample(7, active_boot, is_replay=True))
-        fields = json.loads(MEMBER_A_FIXTURE.read_text(encoding="utf-8"))["fields"]
+        fields = json.loads(FIRMWARE_TELEMETRY_FIXTURE.read_text(encoding="utf-8"))["fields"]
         fields.update(device_id=device, boot_id=active_boot, seq=8, run_id=run_id)
         wire = ("#CG TELEM " + " ".join(f"{k}={v}" for k, v in fields.items())).encode("ascii")
         send(translate(wire, topic=topic, gateway_received_at=utcnow(), replay=True))

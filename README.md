@@ -15,7 +15,7 @@ The runtime defaults to `SAFE_SHADOW` with the TEC200 profile selected. The defa
 | [Forecast and research](ml/) | Versioned inference artifacts, validation data and experimental analyses |
 | [Infrastructure](infra/) | Authenticated single-device MQTT and PostgreSQL deployment configuration |
 
-Telemetry and acknowledgments flow from firmware through the gateway to the backend. The dashboard shows reconciled state. Authorized commands travel back through the gateway, which enforces session and operating-profile constraints before forwarding them to firmware.
+Telemetry and acknowledgments flow from firmware through the gateway to the backend. The Digital Twin separates requested state from device-reported applied state. The dashboard shows reconciled state. Authorized commands travel back through the gateway, which enforces session and operating-profile constraints before forwarding them to firmware. On loss of valid AI lease renewals, firmware returns the TEC output to OFF.
 
 ## Run and verify
 
@@ -24,6 +24,5 @@ Telemetry and acknowledgments flow from firmware through the gateway to the back
 - [As-built hardware wiring](docs/hardware-wiring.docx)
 - [Models, verification and research evidence](docs/product-verification.md)
 - [Gateway command and session contract](backend/integration/gateway_downlink.py)
-- [Original closed-loop design and data contracts](docs/02-aiot-closed-loop-engineering.md)
 
 The submitted prototype was demonstrated on hardware. The consolidated runtime and firmware have software and build evidence. Physical revalidation remains open because the submitted hardware is unavailable. The Temp60 artifact and supervised TEC1000 operating envelope require owner approval before active product use.

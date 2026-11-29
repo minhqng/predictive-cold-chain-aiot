@@ -20,15 +20,11 @@ ACTION_NONE = "NONE"
 ACTION_ISSUE_OFF = "ISSUE_OFF"
 ACTION_ISSUE_ON = "ISSUE_ON"
 
-#: Member D policy states in which this layer must never issue anything:
-#: the member controller's own safety states dominate the plant.
+#: The reactive safety policy owns these states and blocks the door overlay.
 _MEMBER_LOCKOUT_STATES = frozenset({"FAULT_LOCKOUT", "SAFE_LOCAL"})
 
-#: Member D's reactive protective state: the chamber is at/above the upper
-#: boundary and COOLING IS THE PROTECTIVE RESPONSE ("critical thermal
-#: protection dominates everything below" — the member's own contract).
-#: The door overlay never suspends it, and yields immediately if it latches
-#: while a suspension is active: the demo must never fight the protection.
+#: Critical thermal protection requires cooling above the upper boundary.
+#: The door overlay yields if the protective state engages during suspension.
 _MEMBER_PROTECTED_STATES = frozenset({"CRITICAL_PROTECTION"})
 
 
@@ -45,7 +41,7 @@ class DoorPolicyConfig:
 
 @dataclass(frozen=True)
 class DoorObservation:
-    """Leader evidence-layer view of the door for THIS tick."""
+    """Door observations and reactive policy inputs for one control tick."""
 
     attested: bool          # per-boot attestation (both raw levels seen)
     state: str | None       # "OPEN"/"CLOSED" when attested, else None
@@ -58,8 +54,8 @@ class DoorObservation:
 class DoorControlInput:
     door: DoorObservation
     applied_cooling: str           # device-reported applied state: "ON"/"OFF"
-    policy_intent: str             # Member D actuation_intent: "HOLD"/"OFF"/"ON"
-    policy_state: str              # Member D policy state name
+    policy_intent: str             # Reactive actuation intent: HOLD, OFF or ON.
+    policy_state: str              # Reactive protective state.
     cooldown_active: bool = False  # a command was just issued; wait for its
                                    # applied-state feedback before another
     now_s: float = 0.0
@@ -113,7 +109,7 @@ def step(state: str, inp: DoorControlInput, cfg: DoorPolicyConfig) -> DoorContro
             return DoorControlDecision(
                 ACTION_NONE, "DOOR_STILL_OPEN", SUSPENDED,
                 "cooling stays suspended while the door is open")
-        # Door CLOSED: wait for the dwell, then re-evaluate THROUGH member D.
+        # Wait for the closed-door dwell, then check the current reactive decision.
         since = door.closed_since_s
         if since is None or since < cfg.resume_dwell_s:
             return DoorControlDecision(
@@ -147,8 +143,7 @@ def step(state: str, inp: DoorControlInput, cfg: DoorPolicyConfig) -> DoorContro
             ACTION_NONE, "DOOR_OPEN_ALREADY_OFF", IDLE,
             "door open, cooling already off")
 
-    # Door closed: Member D's decision drives start/stop; this layer only
-    # carries the member's intent to the command path and never invents one.
+    # The reactive decision drives start and stop when the door is closed.
     if inp.policy_intent == "ON" and inp.applied_cooling != "ON":
         return DoorControlDecision(
             ACTION_ISSUE_ON, "MEMBER_POLICY_COOLING_REQUEST", IDLE,

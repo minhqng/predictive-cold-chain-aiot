@@ -29,7 +29,7 @@ from scripts.serial_gateway import translate
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 FIXTURE_V0 = BACKEND_DIR / "fixtures" / "telemetry_v0.json"
-MEMBER_A_FIXTURE = BACKEND_DIR.parent / "evidence/A/W05/schema-fixture.json"
+FIRMWARE_TELEMETRY_FIXTURE = BACKEND_DIR / "fixtures" / "firmware-telemetry.json"
 
 needs_real_db = pytest.mark.skipif(
     not os.environ.get("COLDGUARD_TEST_DATABASE_URL"),
@@ -124,7 +124,7 @@ def _schema1_payload(device_id: str) -> dict:
 
 def _clockless_wire(device_id: str) -> bytes:
     """Translate the committed Member A schema-3 frame through the gateway."""
-    fields = json.loads(MEMBER_A_FIXTURE.read_text(encoding="utf-8"))["fields"]
+    fields = json.loads(FIRMWARE_TELEMETRY_FIXTURE.read_text(encoding="utf-8"))["fields"]
     fields.update(device_id=device_id, boot_id=uuid4().hex, seq=1)
     frame = ("#CG TELEM " + " ".join(f"{k}={v}" for k, v in fields.items())).encode()
     return translate(

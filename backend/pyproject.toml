@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "coldguard-backend"
 version = "0.1.0"
-description = "ColdGuard IoT backend skeleton (Member C)"
+description = "ColdGuard telemetry, Digital Twin and command service"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

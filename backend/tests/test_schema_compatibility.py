@@ -30,7 +30,7 @@ from coldguard_backend.contracts import (
 )
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
-MEMBER_A_FIXTURE = Path(__file__).resolve().parents[2] / "evidence/A/W05/schema-fixture.json"
+FIRMWARE_TELEMETRY_FIXTURE = FIXTURES / "firmware-telemetry.json"
 
 
 def _schema1_payload() -> dict:
@@ -38,7 +38,7 @@ def _schema1_payload() -> dict:
 
 
 def _schema2_payload() -> dict:
-    fixture_data = json.loads(MEMBER_A_FIXTURE.read_text(encoding="utf-8"))
+    fixture_data = json.loads(FIRMWARE_TELEMETRY_FIXTURE.read_text(encoding="utf-8"))
     fields = dict(fixture_data["fields"])
     # Construct schema 2 payload matching serial gateway output
     return {
@@ -128,7 +128,7 @@ def test_schema2_clockless_shape_and_provenance():
     # Use real serial gateway translate to verify end-to-end schema 2 construction
     from scripts.serial_gateway import translate
 
-    raw_fixture = MEMBER_A_FIXTURE.read_text(encoding="utf-8")
+    raw_fixture = FIRMWARE_TELEMETRY_FIXTURE.read_text(encoding="utf-8")
     fields = json.loads(raw_fixture)["fields"]
     line = ("#CG TELEM " + " ".join(f"{k}={v}" for k, v in fields.items())).encode("ascii")
     gateway_time = datetime(2026, 11, 7, 12, 0, 0, tzinfo=timezone.utc)
@@ -170,7 +170,7 @@ def test_schema1_rejects_serial_source():
 def test_schema2_rejects_non_null_captured_at():
     from scripts.serial_gateway import translate
 
-    raw_fixture = MEMBER_A_FIXTURE.read_text(encoding="utf-8")
+    raw_fixture = FIRMWARE_TELEMETRY_FIXTURE.read_text(encoding="utf-8")
     fields = json.loads(raw_fixture)["fields"]
     line = ("#CG TELEM " + " ".join(f"{k}={v}" for k, v in fields.items())).encode("ascii")
     gateway_time = datetime(2026, 11, 7, 12, 0, 0, tzinfo=timezone.utc)
