@@ -3,24 +3,28 @@
 Classification: **`SUPERVISED_DEMO_COMMISSIONING`** — `HARDWARE_BENCH_VERIFIED`
 historically (live actuation), **NOT a production mode**.
 
-This directory preserves, byte-for-byte, the exact firmware source that built
-the **live-verified actuating image** used by the ColdGuard portable demo. It is
-the hardware-working firmware the owner ran on physical hardware. It is included
-in the release so the release can reproduce the verified hardware demo, while
-the committed Member baseline firmware (`firmware/main/`, inert by design) is
-preserved separately and unchanged.
+This directory holds the commissioning-applied firmware source lineage of the
+**live-verified actuating image** used by the ColdGuard portable demo. The
+preserved `verified-image/coldguard_firmware.bin` is byte-exact. The `staging/`
+tree was relocated under its functional name during the final repository
+normalization; its authoritative build inputs are unchanged, while a small set
+of comment citations gained reference-closure updates and functional renames,
+and its historical build records were archived out of the product tree. Every
+manifest-listed byte of the original generated source is recoverable at the
+pinned revision `15026bb`. The committed baseline firmware (`firmware/main/`,
+inert by design) is preserved separately and unchanged.
 
 ## Provenance
 
 | Item | Value |
 | --- | --- |
-| Source tree | `staging/` (224 files, complete ESP-IDF project) |
-| Generator | `firmware/tools/leader_commissioning_build.py` (Leader-owned) |
+| Source tree | `staging/` (153 files, complete ESP-IDF project; historical build records archived at pinned revision `15026bb`) |
+| Generator | `firmware/tools/commissioning_build.py` (functional rename of the historical leader-owned generator) |
 | Generated | 2026-11-13T14:53:31Z |
 | Verified image | `verified-image/coldguard_firmware.bin` |
 | Image SHA-256 | `def89390f102fe248eb177d9a8349b9e297e7413cc928d3896892f0aeebf5623` |
 | Live evidence | supervised TEC1000, measured **7.91 A** on 2026-11-13 |
-| Source manifest | `manifest.json` — 223 file hashes, all verified matching `staging/` |
+| Source manifest | `manifest.json` — 223 file hashes recorded at generation time (2026-11-13); original bytes recoverable at pinned revision `15026bb` |
 | Config patch | `staging-config.diff` (member baseline → commissioning) |
 | Build log | `build.log`, `build-log.txt` |
 
@@ -76,7 +80,7 @@ the config patch from the member baseline. The preserved
 `verified-image/coldguard_firmware.bin` is the historical live-verified binary
 for provenance comparison.
 
-> Note: `leader_commissioning_build.py` stages from a member tree that already
+> Note: `commissioning_build.py` stages from a baseline tree that already
 > contains the paired-enable + Leader ingress/tec-hw logic and applies the
 > commissioning toggles. Run against the inert committed baseline alone it does
 > not reproduce this image; this staging tree is the canonical verified source.
@@ -92,4 +96,4 @@ for provenance comparison.
   abnormal current: STOP, preserve the latch, no auto retry.
 - The release makes **no claim of physical end-to-end verification of the release
   stack**; the 7.91 A evidence is the historical 2026-11-13 demo session on this
-  image. See `docs/leader-integration/hardware-baseline.md`.
+  image. See the [historical hardware baseline](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/leader-integration/hardware-baseline.md).

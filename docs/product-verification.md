@@ -112,10 +112,14 @@ because the submitted hardware is unavailable.
 
 The [backend tests](../backend/tests/) cover Safe OFF, command and ACK
 lifecycle, boot reconciliation, gateway leases and authenticated operations.
-The model contract tests load the retained artifact and replay a recorded
-feature vector. Provider-dependent tests require disposable PostgreSQL and
-authenticated Mosquitto. The integrated test uses a fake serial transport,
-so its simulated applied-state feedback establishes software behavior.
+The native offline route preflight enforces the explicit owned loopback
+database binding, including API and worker configuration correspondence,
+before any network access; `test_operations.py` executes the documented
+runbook block directly. The model contract tests load the retained artifact
+and replay a recorded feature vector. Provider-dependent tests require
+disposable PostgreSQL and authenticated Mosquitto. The integrated test uses
+a fake serial transport, so its simulated applied-state feedback establishes
+software behavior.
 
 Run the affected backend tests from `backend/`. For the provider checks,
 start disposable loopback PostgreSQL and Mosquitto using the
