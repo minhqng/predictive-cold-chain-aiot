@@ -31,3 +31,12 @@ def isolate_destructive_legacy_migrations(request, monkeypatch):
         or (target.host, target.port or 5432, target.database) == (suite.host, suite.port or 5432, suite.database)):
         raise ValueError("destructive migration database must be a separate direct loopback disposable database")
     monkeypatch.setenv("COLDGUARD_TEST_DATABASE_URL", value)
+
+
+@pytest.fixture
+def offline_validation_database_url(monkeypatch):
+    """A parseable URL for validation-only requests that must not open a DB connection."""
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql+psycopg://validation:unused@127.0.0.1:1/validation",
+    )

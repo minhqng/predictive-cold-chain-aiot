@@ -23,7 +23,9 @@ for diagnostics; it redacts the database password.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from sqlalchemy.engine import URL
 from typing import Mapping
 
 PROFILES = ("dev", "integration", "experiment")
@@ -67,14 +69,15 @@ class ColdGuardConfig:
     postgres_port: int
     postgres_db: str
     postgres_user: str
-    postgres_password: str
+    postgres_password: str = field(repr=False)
     mqtt_host: str
     mqtt_port: int
     mqtt_username: str
-    mqtt_password: str
+    mqtt_password: str = field(repr=False)
     backend_host: str
     backend_port: int
     mqtt_tls_ca: str = ""
+    explicit_database_url: str = field(default="", repr=False)
 
     @classmethod
     def load(
@@ -94,23 +97,32 @@ class ColdGuardConfig:
             postgres_port=_port(source, "POSTGRES_PORT", 5432),
             postgres_db=_non_empty(source, "POSTGRES_DB", "coldguard"),
             postgres_user=_non_empty(source, "POSTGRES_USER", "coldguard"),
-            postgres_password=_get(source, "POSTGRES_PASSWORD", "coldguard_dev_only"),
+            postgres_password=source.get("POSTGRES_PASSWORD", ""),
             mqtt_host=_non_empty(source, "MQTT_HOST", "localhost"),
             mqtt_port=_port(source, "MQTT_PORT", 1883),
             mqtt_username=_get(source, "MQTT_USERNAME", ""),
-            mqtt_password=_get(source, "MQTT_PASSWORD", ""),
+            mqtt_password=source.get("MQTT_PASSWORD", ""),
             backend_host=_non_empty(source, "BACKEND_HOST", "127.0.0.1"),
             backend_port=_port(source, "BACKEND_PORT", 8000),
             mqtt_tls_ca=_get(source, "MQTT_TLS_CA", ""),
+            explicit_database_url=_get(source, "DATABASE_URL", ""),
         )
 
     @property
     def database_url(self) -> str:
         """SQLAlchemy URL for PostgreSQL via psycopg 3 (contains password)."""
-        return (
-            f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
-        )
+        if self.explicit_database_url:
+            return self.explicit_database_url
+        if not self.postgres_password:
+            raise ValueError("Set DATABASE_URL or POSTGRES_PASSWORD")
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        ).render_as_string(hide_password=False)
 
     def safe_summary(self) -> dict[str, str]:
         """Redacted diagnostic summary; safe to log."""

@@ -33,6 +33,10 @@ def has_test_mqtt() -> bool:
     return bool(os.environ.get(MQTT_HOST_ENV))
 
 
+def command_password() -> str:
+    return os.environ["COLDGUARD_TEST_MQTT_COMMAND_PASSWORD"]
+
+
 def mqtt_params() -> dict[str, str | int]:
     return {
         "host": os.environ.get(MQTT_HOST_ENV, "localhost"),
@@ -40,22 +44,17 @@ def mqtt_params() -> dict[str, str | int]:
         "device_user": os.environ.get(
             "COLDGUARD_TEST_MQTT_DEVICE_USER", "device-coldguard-001"
         ),
-        "device_password": os.environ.get(
-            "COLDGUARD_TEST_MQTT_DEVICE_PASSWORD", "device_dev_only"
-        ),
+        "device_password": os.environ["COLDGUARD_TEST_MQTT_DEVICE_PASSWORD"],
         "backend_user": os.environ.get(
             "COLDGUARD_TEST_MQTT_BACKEND_USER", "backend-ingest"
         ),
-        "backend_password": os.environ.get(
-            "COLDGUARD_TEST_MQTT_BACKEND_PASSWORD", "backend_dev_only"
-        ),
+        "backend_password": os.environ["COLDGUARD_TEST_MQTT_BACKEND_PASSWORD"],
     }
 
 
 def make_test_config(*, mqtt_user: str, mqtt_password: str) -> ColdGuardConfig:
     """Build a backend config from the test DB URL + test broker params."""
     parts = urlparse(os.environ[DB_ENV])
-    params = mqtt_params()
     return ColdGuardConfig.load(
         env={
             "COLDGUARD_PROFILE": "integration",
@@ -64,8 +63,8 @@ def make_test_config(*, mqtt_user: str, mqtt_password: str) -> ColdGuardConfig:
             "POSTGRES_DB": (parts.path or "/coldguard_test").lstrip("/"),
             "POSTGRES_USER": unquote(parts.username or "coldguard"),
             "POSTGRES_PASSWORD": unquote(parts.password or ""),
-            "MQTT_HOST": str(params["host"]),
-            "MQTT_PORT": str(params["port"]),
+            "MQTT_HOST": os.environ.get(MQTT_HOST_ENV, "localhost"),
+            "MQTT_PORT": os.environ.get("COLDGUARD_TEST_MQTT_PORT", "1883"),
             "MQTT_USERNAME": mqtt_user,
             "MQTT_PASSWORD": mqtt_password,
         }

@@ -24,7 +24,7 @@ from coldguard_backend.normalized_store import telemetry as telemetry_table
 from coldguard_backend.raw_store import telemetry_raw
 from coldguard_backend.recovery import device_recovery_snapshot
 from tests.command_testkit import ack_bytes, ack_topic, cleanup_commands, make_ack, make_command, utcnow
-from tests.mqtt_testkit import has_test_mqtt, mqtt_params, wait_for
+from tests.mqtt_testkit import command_password, has_test_mqtt, mqtt_params, wait_for
 from tests.test_ack_consumer import _enable_app_ack
 from tests.test_command_publisher import _connect
 from tests.test_platform_reconnect import restartable_broker  # noqa: F401
@@ -88,7 +88,7 @@ server.run()
 def test_broker_outage_blocks_dispatch_and_never_fabricates_state(db_engine, restartable_broker):
     start, stop = restartable_broker
     cleanup_commands(db_engine)
-    client = _connect("backend-command", "backend_cmd_dev_only", "w16-broker-proof")
+    client = _connect("backend-command", command_password(), "w16-broker-proof")
     transport = PahoCommandTransport(client)
     token = secrets.token_urlsafe(32)
     gateway = _gateway(db_engine, transport, transport.is_ready, token)

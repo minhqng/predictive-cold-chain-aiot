@@ -27,7 +27,7 @@ from coldguard_backend.command_publisher import (
     command_topic,
 )
 from tests.command_testkit import cleanup_commands, make_command, utcnow
-from tests.mqtt_testkit import has_test_db, has_test_mqtt, mqtt_params, wait_for
+from tests.mqtt_testkit import command_password, has_test_db, has_test_mqtt, mqtt_params, wait_for
 
 needs_providers = pytest.mark.skipif(
     not (has_test_db() and has_test_mqtt()),
@@ -35,7 +35,6 @@ needs_providers = pytest.mark.skipif(
 )
 
 PUBLISH_USER = "backend-command"
-PUBLISH_PASSWORD = "backend_cmd_dev_only"
 
 
 def _connect(user: str, password: str, client_id: str):
@@ -55,7 +54,7 @@ def _connect(user: str, password: str, client_id: str):
 
 @pytest.fixture
 def publisher_client():
-    client = _connect(PUBLISH_USER, PUBLISH_PASSWORD, "w06-test-publisher")
+    client = _connect(PUBLISH_USER, command_password(), "w06-test-publisher")
     yield client
     client.loop_stop()
     client.disconnect()

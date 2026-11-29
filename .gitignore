@@ -45,3 +45,4 @@ frontend/.next/
 Thumbs.db
 .idea/
 /runtime/leader/
+/runtime-config.json

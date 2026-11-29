@@ -60,7 +60,7 @@ TELEMETRY_TOPIC = f"coldguard/{DEVICE_ID}/telemetry"
 MQTT_HOST = os.environ.get("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
 DEVICE_USER = os.environ.get("MQTT_DEVICE_USER", "device-coldguard-001")
-DEVICE_PASSWORD = os.environ.get("MQTT_DEVICE_PASSWORD", "device_dev_only")
+DEVICE_PASSWORD = os.environ.get("MQTT_DEVICE_PASSWORD", "")
 BACKEND_URL = os.environ.get("BACKEND_URL", "http://127.0.0.1:8000")
 
 POLL_TIMEOUT_S = float(os.environ.get("PROOF_TIMEOUT_S", "180"))
@@ -68,15 +68,9 @@ POLL_INTERVAL_S = 1.0
 
 
 def _database_url() -> str:
-    explicit = os.environ.get("DATABASE_URL", "").strip()
-    if explicit:
-        return explicit
-    host = os.environ.get("POSTGRES_HOST", "localhost")
-    port = os.environ.get("POSTGRES_PORT", "5432")
-    db = os.environ.get("POSTGRES_DB", "coldguard")
-    user = os.environ.get("POSTGRES_USER", "coldguard")
-    password = os.environ.get("POSTGRES_PASSWORD", "coldguard_dev_only")
-    return f"postgresql+psycopg://{user}:{password}@{host}:{port}/{db}"
+    from coldguard_backend.config import ColdGuardConfig
+
+    return ColdGuardConfig.load().database_url
 
 
 def _query_count(engine, run_id: str, boot_id: str) -> tuple[int, int, dict[str, int]]:
@@ -151,6 +145,8 @@ def _publish_raw(topic: str, payload: bytes) -> str:
 
 
 def main() -> int:
+    if not DEVICE_PASSWORD:
+        raise SystemExit("Set MQTT_DEVICE_PASSWORD for the disposable proof broker")
     stamp = datetime.now(timezone.utc).isoformat()
     print(f"PROOF_START: {stamp} run_id={RUN_ID} boot_id={BOOT_ID} count={COUNT}")
     try:

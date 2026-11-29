@@ -76,10 +76,11 @@ def create_command_intent(
                 connection, command.command_id, cs.EXPIRED, reason="expired_at_creation", now=stamp
             )
             return {"outcome": "created", "command": row, "desired_twin_version": None}
+        # Keep reported writers from changing the version before the desired CAS.
         twin = connection.execute(
             select(device_twin.c.twin_version).where(
                 device_twin.c.device_id == command.device_id
-            )
+            ).with_for_update()
         ).scalar_one_or_none()
         expected_version = int(twin) if twin is not None else 0
         if command.expected_twin_version is not None and command.expected_twin_version != expected_version:

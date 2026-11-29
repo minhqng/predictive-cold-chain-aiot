@@ -49,7 +49,7 @@ def run_context(db_engine):
 
 
 @pytest.mark.parametrize("run_id", ["", "UNSET", "two/parts"])
-def test_register_rejects_non_addressable_run_id(run_id):
+def test_register_rejects_non_addressable_run_id(run_id, offline_validation_database_url):
     response = TestClient(app).post("/api/runs", json={
         "run_id": run_id, "device_id": "unit-device", "scenario_id": "S2",
         "controller_id": "REACTIVE", "versions": {"schema": 1},

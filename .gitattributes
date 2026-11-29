@@ -6,6 +6,7 @@
 *.gif binary
 *.webp binary
 *.pdf binary
+*.docx binary
 *.mp4 binary
 
 # W03 bench archives: raw captures, firmware sketches and collectors must keep

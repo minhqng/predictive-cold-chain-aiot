@@ -54,7 +54,7 @@ def tls_broker(tmp_path):
         "listener 8883": f"listener {port} 127.0.0.1",
         "/mosquitto/config/tls/server.crt": cert.as_posix(),
         "/mosquitto/config/tls/server.key": key.as_posix(),
-        "/mosquitto/config/passwd": (tmp_path / "passwd").as_posix(),
+        "/run/coldguard/passwd": (tmp_path / "passwd").as_posix(),
         "/mosquitto/config/acl.conf": (config_dir / "acl.conf").as_posix(),
         "/mosquitto/data/": tmp_path.as_posix() + "/",
     }

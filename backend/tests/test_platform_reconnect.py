@@ -14,7 +14,7 @@ from coldguard_backend.command_publisher import CommandPublisher, PahoCommandTra
 from coldguard_backend.command_service import create_command_intent
 from coldguard_backend.mqtt_consumer import MqttIngestConsumer
 from tests.command_testkit import cleanup_commands, make_command
-from tests.mqtt_testkit import has_test_db, make_test_config, mqtt_params, wait_for
+from tests.mqtt_testkit import command_password, has_test_db, make_test_config, mqtt_params, wait_for
 from tests.test_command_publisher import _connect
 from tests.test_twin import _history, _payload, _twin
 
@@ -39,7 +39,7 @@ def restartable_broker(tmp_path, monkeypatch):
     for index, (username, password) in enumerate([
         (params["device_user"], params["device_password"]),
         (params["backend_user"], params["backend_password"]),
-        ("backend-command", "backend_cmd_dev_only"),
+        ("backend-command", command_password()),
     ]):
         options = ["-b", "-c"] if index == 0 else ["-b"]
         subprocess.run([str(passwd_tool), *options, str(passwd), username, password],
@@ -134,7 +134,7 @@ def test_broker_restart_recovers_subscriptions_without_retained_command(db_engin
         send(sender, 1)
         before = _twin(db_engine, device)
         assert before["last_seq"] == 1
-        publish_client = _connect("backend-command", "backend_cmd_dev_only", "software-command")
+        publish_client = _connect("backend-command", command_password(), "software-command")
         clients.append(publish_client)
         create_command_intent(db_engine, make_command(command_id))
         assert CommandPublisher(db_engine, PahoCommandTransport(publish_client)).publish(command_id)["outcome"] == "puback"
