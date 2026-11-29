@@ -68,8 +68,13 @@ void cg_ds18b20_enumerate(cg_thermal_snapshot_t *out);
 /* Broadcast Convert T (SKIP_ROM + 0x44). false when the bus is silent. */
 bool cg_ds18b20_convert_all(void);
 
-/* Reads one frozen ROM: MATCH_ROM + READ_SCRATCHPAD with CRC and
- * plausibility checks. `out` keeps valid=false on any failure. */
+/* Invalidates every probe after a failed shared conversion so an older
+ * scratchpad can never be published as a fresh measurement. */
+void cg_ds18b20_invalidate_conversion(cg_thermal_snapshot_t *out);
+
+/* Reads one frozen ROM with CRC/plausibility checks. T3/SPARE retry CRC or
+ * presence failures at most twice, on the same shared conversion; T1/T2 and
+ * power-on/range failures remain single-read. Exhaustion keeps valid=false. */
 void cg_ds18b20_read_probe(cg_role_t role, cg_probe_t *out);
 
 /* Reads T1,T2,T3 and SPARE from one shared conversion and derives the

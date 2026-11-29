@@ -1,5 +1,5 @@
 /*
- * ColdGuard firmware - IBT-2/BTS7960 safe-state module (Member A, W03).
+ * ColdGuard firmware - IBT-2/BTS7960 safe-state module.
  */
 #include "cg_actuator.h"
 
@@ -41,7 +41,7 @@ bool cg_actuator_outputs_allowed(bool operator_authorized, uint32_t rpwm_duty,
     if (rpwm_duty > CG_ACTUATOR_DUTY_MAX || lpwm_duty > CG_ACTUATOR_DUTY_MAX) {
         return false;
     }
-    /* W03 drives at most one half-bridge. With both driven the load would see
+    /* Allow PWM on at most one half-bridge. With both driven the load would see
      * (RPWM - LPWM)*V: equal duties give equal bridge outputs and no
      * differential (not a reverse), and an unequal pair is a differential
      * this layer never commands. */
@@ -53,7 +53,7 @@ bool cg_actuator_outputs_allowed(bool operator_authorized, uint32_t rpwm_duty,
         return false;
     }
 #if CG_ACTUATOR_ENABLE_ALLOWED != 1
-    /* W03: the output layer does not exist yet; refuse even authorized work. */
+    /* The build must explicitly enable actuator output. */
     return false;
 #else
     return true;

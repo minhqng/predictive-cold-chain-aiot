@@ -7,6 +7,8 @@
 #include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/queue.h"
+#include "esp_timer.h"
 
 #include "coldguard_config.h"
 
@@ -25,6 +27,32 @@
 #define CG_RS485_TX_BUFFER 256
 
 static bool s_initialized;
+static QueueHandle_t s_events;
+static cg_rs485_diag_t s_diag;
+
+void cg_rs485_get_diag(cg_rs485_diag_t *out)
+{
+    uart_event_t event;
+    if (s_events != NULL) {
+        /* A full queue can lose events: never interpret zero flags as proof
+         * that all bytes were electrically clean. Drain without blocking. */
+        if (uxQueueMessagesWaiting(s_events) >= 64U) s_diag.queue_full++;
+        for (unsigned i = 0; i < 64U && xQueueReceive(s_events, &event, 0); i++) {
+            switch (event.type) {
+            case UART_FRAME_ERR: s_diag.frame_err++; break;
+            case UART_PARITY_ERR: s_diag.parity_err++; break;
+            case UART_FIFO_OVF: s_diag.fifo_ovf++; break;
+            case UART_BUFFER_FULL: s_diag.buffer_full++; break;
+            case UART_BREAK: s_diag.breaks++; break;
+            default: break;
+            }
+        }
+    }
+    s_diag.buffered = 0;
+    if (s_initialized && uart_get_buffered_data_len(CG_RS485_PORT, &s_diag.buffered) != ESP_OK)
+        s_diag.driver_err++;
+    if (out != NULL) *out = s_diag;
+}
 
 bool cg_rs485_init(void)
 {
@@ -54,7 +82,7 @@ bool cg_rs485_init(void)
                      UART_PIN_NO_CHANGE) != ESP_OK) {
         return false;
     }
-    if (uart_driver_install(CG_RS485_PORT, CG_RS485_RX_BUFFER, CG_RS485_TX_BUFFER, 0, NULL, 0) !=
+    if (uart_driver_install(CG_RS485_PORT, CG_RS485_RX_BUFFER, CG_RS485_TX_BUFFER, 64, &s_events, 0) !=
         ESP_OK) {
         return false;
     }
@@ -89,9 +117,14 @@ bool cg_rs485_write(const uint8_t *data, size_t len)
 #endif
 
     const int written = uart_write_bytes(CG_RS485_PORT, data, len);
-    const bool ok =
-        written == (int)len &&
-        uart_wait_tx_done(CG_RS485_PORT, pdMS_TO_TICKS(CG_RS485_TX_DONE_TIMEOUT_MS)) == ESP_OK;
+    const int tx_wait = written == (int)len ?
+        uart_wait_tx_done(CG_RS485_PORT, pdMS_TO_TICKS(CG_RS485_TX_DONE_TIMEOUT_MS)) : -1;
+    const bool ok = written == (int)len && tx_wait == ESP_OK;
+    s_diag.written = written;
+    /* Preserve the original short-circuit wait semantics; zero means success,
+     * -1 means wait was not performed because the write was short. */
+    s_diag.tx_wait = tx_wait;
+    s_diag.first_read_us = s_diag.last_read_us = 0;
 
 #if CG_RS485_DIR_MODE == CG_RS485_DIR_MANUAL
     (void)gpio_set_level(CG_PIN_RS485_DE_RE, 0); /* back to receive */
@@ -125,6 +158,7 @@ int cg_rs485_read(uint8_t *buffer, size_t want, uint32_t timeout_ms)
     bool got_data = false;
 
     while (total < want) {
+        cg_rs485_get_diag(NULL);
         size_t available = 0U;
         if (uart_get_buffered_data_len(CG_RS485_PORT, &available) != ESP_OK) {
             return -1;
@@ -138,9 +172,12 @@ int cg_rs485_read(uint8_t *buffer, size_t want, uint32_t timeout_ms)
             const int received =
                 uart_read_bytes(CG_RS485_PORT, buffer + total, (uint32_t)take, 0);
             if (received < 0) {
+                s_diag.read_err++;
                 return -1;
             }
             if (received > 0) {
+                s_diag.last_read_us = esp_timer_get_time();
+                if (s_diag.first_read_us == 0) s_diag.first_read_us = s_diag.last_read_us;
                 total += (size_t)received;
                 last_rx = xTaskGetTickCount();
                 got_data = true;

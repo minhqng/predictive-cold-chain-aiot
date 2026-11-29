@@ -184,8 +184,11 @@ def run_checks() -> Checker:
                   "never a truncated prefix of a plausible number")
     checker.check(quality_c.count("return CG_Q_UNKNOWN;") >= 2,
                   "an unobserved source resolves to UNKNOWN")
-    checker.check('default:\n            return "UNKNOWN";' in checker.read("firmware/main/cg_ds18b20.c")
-                  or 'return "UNKNOWN";' in checker.read("firmware/main/cg_ds18b20.c"),
+    quality_name_body = extract_function_body(
+        strip_comments(checker.read("firmware/main/cg_ds18b20.c")),
+        r"const char \*cg_quality_name\([^)]*\)")
+    checker.check(quality_name_body is not None
+                  and re.search(r'default:\s*return "UNKNOWN";', quality_name_body) is not None,
                   "cg_quality_name maps an out-of-range thermal quality to UNKNOWN, not INVALID")
     for field in ("thermal_quality", "environment_quality", "door_quality", "electrical_quality"):
         checker.check(f"{field}=%s" in telemetry_c, f"telemetry emits {field}")

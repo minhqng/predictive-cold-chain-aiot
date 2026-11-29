@@ -84,26 +84,26 @@ static void bme_task(void *arg)
     int last_state = -1;
     int last_reason = -1;
     uint64_t now_ms;
+    uint64_t next_bme_recovery_ms = 0u;
 
     (void)arg;
 
     if (!cg_bme280_idf_open(&port, &address)) {
         cg_log_error("bme280=BUS_INIT_FAIL sda=%d scl=%d", CG_PIN_BME280_SDA,
                      CG_PIN_BME280_SCL);
-        vTaskDelete(NULL);
-        return;
     }
 
     cg_bme280_reset(&state);
-    cg_log_line("%s %s event=BME280_BUS bus=UP addr=0x%02X sda=%d scl=%d", CG_LOG_PREFIX,
-                CG_LOG_TEC, (unsigned)address, CG_PIN_BME280_SDA, CG_PIN_BME280_SCL);
+    cg_log_line("%s %s event=BME280_BUS bus=%s addr=0x%02X sda=%d scl=%d", CG_LOG_PREFIX,
+                CG_LOG_TEC, cg_bme280_idf_bus_ready() ? "UP" : "DOWN", (unsigned)address,
+                CG_PIN_BME280_SDA, CG_PIN_BME280_SCL);
 
     /* One-shot fitted-device diagnostic: emit the raw calibration bytes and one
      * raw measurement context so a host can decode the SAME bytes independently.
      * It configures the same control registers the producer does and publishes
      * nothing; the trim gate is untouched. */
     {
-        cg_bme280_diag_t diag;
+        cg_bme280_diag_t diag = {0};
         char tphex[2 * CG_BME280_CALIB_T_BYTES + 1];
         char hbhex[2 * CG_BME280_CALIB_H_BLOCK + 1];
         cg_bme_read_result_t dr = cg_bme280_collect_diag(&port, &state, &diag);
@@ -138,6 +138,23 @@ static void bme_task(void *arg)
         result = cg_bme280_sample(&port, &state, &obs);
         cg_bme280_trim_gate(&obs, &result, trim_diag, sizeof(trim_diag));
         now_ms = (uint64_t)(esp_timer_get_time() / 1000);
+        if (cg_bme280_recovery_due(result, cg_bme280_idf_bus_ready(), now_ms,
+                                   &next_bme_recovery_ms)) {
+            const uint32_t published_seq = state.seq;
+            const uint8_t failed_chip_id = state.chip_id;
+            const bool recovered = cg_bme280_idf_recover(&port, &address);
+            /* Rebuild calibration/control state but never restart the device's
+             * published measurement sequence or promote a failed read. */
+            cg_bme280_reset(&state);
+            state.seq = published_seq;
+            state.chip_id = failed_chip_id;
+            obs.valid = false;
+            obs.obs_ms = now_ms;
+            cg_log_line("%s TEC event=BME280_RECOVERY transport_ready=%d addr=0x%02X "
+                        "cause=%s chip=0x%02X valid=0 retry_ms=10000", CG_LOG_PREFIX,
+                        recovered ? 1 : 0, (unsigned)address, cg_bme280_read_result_name(result),
+                        (unsigned)failed_chip_id);
+        }
         cg_snapshot_publish_env(cg_bme280_is_present(&state), obs.valid, obs.temperature_c,
                                 obs.relative_humidity_pct, (uint8_t)state.state,
                                 (uint8_t)result, address, state.seq, obs.obs_ms);
@@ -244,7 +261,8 @@ static void sensor_task(void *arg)
         char sp[16];
         int64_t now_us;
 
-        if (!cg_ds18b20_convert_all()) {
+        const bool converted = cg_ds18b20_convert_all();
+        if (!converted) {
             cg_log_error("ds18b20=CONVERT_ALL_NO_PRESENCE");
         }
 
@@ -252,7 +270,11 @@ static void sensor_task(void *arg)
          * conversion time, not a fake sampling delay. */
         vTaskDelay(pdMS_TO_TICKS(CG_DS18B20_CONVERSION_MS));
 
-        cg_ds18b20_read_all(&snap);
+        if (converted) {
+            cg_ds18b20_read_all(&snap);
+        } else {
+            cg_ds18b20_invalidate_conversion(&snap);
+        }
         seq++;
         {
             const uint64_t obs_ms = (uint64_t)(esp_timer_get_time() / 1000);

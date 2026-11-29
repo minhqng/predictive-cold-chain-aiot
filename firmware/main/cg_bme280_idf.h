@@ -34,6 +34,11 @@
  * an ABSENT observation, because the producer must still be able to say so. */
 bool cg_bme280_idf_open(cg_bme280_port_t *port, uint8_t *address_out);
 
+/* Called only by the BME producer, between transactions. Clears the dedicated
+ * I2C bus, recreates its handles and probes both strap addresses. On failure
+ * the injected port is disabled; no stale/deleted handle may be sampled. */
+bool cg_bme280_idf_recover(cg_bme280_port_t *port, uint8_t *address_out);
+
 /* The address currently bound to the device handle, 0 before a successful open. */
 uint8_t cg_bme280_idf_address(void);
 

@@ -134,6 +134,11 @@ typedef enum {
     CG_BME_READ_TRIM_UNCONFIRMED
 } cg_bme_read_result_t;
 
+/* One bounded transport recovery attempt per 10 seconds; range/trim failures
+ * cannot trigger a bus reset. Pure policy, independent of the ESP-IDF port. */
+bool cg_bme280_recovery_due(cg_bme_read_result_t result, bool bus_ready,
+                            uint64_t now_ms, uint64_t *next_attempt_ms);
+
 typedef struct {
     bool valid;
     float temperature_c;

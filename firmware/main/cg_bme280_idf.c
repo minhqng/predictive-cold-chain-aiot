@@ -14,6 +14,8 @@
 #include "freertos/task.h"
 
 #include "coldguard_config.h"
+#include "cg_log.h"
+#include "driver/gpio.h"
 
 /* A bounded transaction is the point of this file: an unbounded I2C call would
  * let one stuck device hold the producer task, and the telemetry would report a
@@ -53,8 +55,13 @@ static cg_bme_port_result_t bme_read(void *ctx, uint8_t reg, uint8_t *out, size_
     if (dev == NULL || out == NULL || len == 0u) {
         return CG_BME_PORT_ERROR;
     }
-    return map_err(i2c_master_transmit_receive(dev, &reg, 1u, out, len,
-                                               CG_BME_I2C_TIMEOUT_MS));
+    const esp_err_t err = i2c_master_transmit_receive(dev, &reg, 1u, out, len,
+                                                     CG_BME_I2C_TIMEOUT_MS);
+    if (err != ESP_OK) {
+        cg_log_line("%s TEC event=BME280_I2C_ERROR op=READ addr=0x%02X reg=0x%02X err=%s",
+                    CG_LOG_PREFIX, (unsigned)s_address, (unsigned)reg, esp_err_to_name(err));
+    }
+    return map_err(err);
 }
 
 static cg_bme_port_result_t bme_write(void *ctx, uint8_t reg, uint8_t value)
@@ -67,7 +74,12 @@ static cg_bme_port_result_t bme_write(void *ctx, uint8_t reg, uint8_t value)
     }
     buf[0] = reg;
     buf[1] = value;
-    return map_err(i2c_master_transmit(dev, buf, sizeof(buf), CG_BME_I2C_TIMEOUT_MS));
+    const esp_err_t err = i2c_master_transmit(dev, buf, sizeof(buf), CG_BME_I2C_TIMEOUT_MS);
+    if (err != ESP_OK) {
+        cg_log_line("%s TEC event=BME280_I2C_ERROR op=WRITE addr=0x%02X reg=0x%02X err=%s",
+                    CG_LOG_PREFIX, (unsigned)s_address, (unsigned)reg, esp_err_to_name(err));
+    }
+    return map_err(err);
 }
 
 static uint64_t bme_now_ms(void *ctx)
@@ -129,9 +141,11 @@ bool cg_bme280_idf_open(cg_bme280_port_t *port, uint8_t *address_out)
      * board is an operator confirmation item, not something this line asserts. */
     bus_cfg.flags.enable_internal_pullup = true;
 
-    err = i2c_new_master_bus(&bus_cfg, &s_bus);
-    if (err != ESP_OK) {
-        return false;
+    if (s_bus == NULL) {
+        err = i2c_new_master_bus(&bus_cfg, &s_bus);
+        if (err != ESP_OK) {
+            return false;
+        }
     }
 
     /* The strap decides between the two addresses and nobody has read the strap
@@ -155,8 +169,9 @@ bool cg_bme280_idf_open(cg_bme280_port_t *port, uint8_t *address_out)
     dev_cfg.scl_speed_hz = CG_BME_I2C_SCL_HZ;
 
     if (i2c_master_bus_add_device(s_bus, &dev_cfg, &s_dev) != ESP_OK) {
-        i2c_del_master_bus(s_bus);
-        s_bus = NULL;
+        if (i2c_del_master_bus(s_bus) == ESP_OK) {
+            s_bus = NULL;
+        }
         return false;
     }
 
@@ -173,6 +188,40 @@ bool cg_bme280_idf_open(cg_bme280_port_t *port, uint8_t *address_out)
      * because "bus is up, device is quiet" must stay a working configuration. */
     (void)acked;
     return true;
+}
+
+bool cg_bme280_idf_recover(cg_bme280_port_t *port, uint8_t *address_out)
+{
+    if (port == NULL) {
+        return false;
+    }
+    /* Invalidate callbacks before releasing any handle, including on a failed
+     * teardown. The BME task is the sole owner of this dedicated I2C bus. */
+    memset(port, 0, sizeof(*port));
+    s_bus_ready = false;
+    if (address_out != NULL) {
+        *address_out = 0u;
+    }
+    if (s_bus != NULL) {
+        const esp_err_t reset_err = i2c_master_bus_reset(s_bus);
+        cg_log_line("%s TEC event=BME280_BUS_CLEAR result=%d sda=%d scl=%d",
+                    CG_LOG_PREFIX, (int)reset_err,
+                    gpio_get_level(CG_PIN_BME280_SDA), gpio_get_level(CG_PIN_BME280_SCL));
+        /* A failed bus clear still permits a driver reinitialization attempt.
+         * If the physical lines remain stuck, later reads stay invalid. */
+        if (s_dev != NULL) {
+            if (i2c_master_bus_rm_device(s_dev) != ESP_OK) {
+                return false;
+            }
+            s_dev = NULL;
+        }
+        if (i2c_del_master_bus(s_bus) != ESP_OK) {
+            return false;
+        }
+        s_bus = NULL;
+    }
+    s_address = 0u;
+    return cg_bme280_idf_open(port, address_out);
 }
 
 uint8_t cg_bme280_idf_address(void)
