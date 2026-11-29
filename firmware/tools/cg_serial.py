@@ -1,4 +1,4 @@
-"""ColdGuard W02/W03 serial-log parsing and analysis core (Member A).
+"""ColdGuard W02/W03 serial-log parsing and analysis core (device).
 
 This module is deliberately dependency-free (standard library only) so a
 bench operator can run it with the same interpreter that ships with the

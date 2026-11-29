@@ -17,8 +17,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import cg_reset_criterion as rc  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
-SHIPPED = REPO / "evidence" / "A" / "W07" / "reset-criterion-v0.yaml"
-H8_CAPTURE = REPO / "evidence" / "A" / "W04" / "tec-cooling-response-600s.csv"
+SHIPPED = REPO / "firmware" / "tools" / "fixtures" / "reset-criterion.yaml"
+H8_CAPTURE = REPO / "firmware" / "tools" / "fixtures" / "tec-cooling-response-600s.csv"
 DEFINITION = "tmean_airroles_v0"
 
 GOOD_STATE = {

@@ -1,4 +1,4 @@
-"""W11 executable leakage audit (B-W11-06).
+"""executable leakage audit (B-W11-06).
 
 Every critical risk in ``ml/leakage-risk-register.md`` is mapped to a concrete
 control or an honest non-result. ``PASS`` is emitted only when an executable
@@ -654,7 +654,7 @@ def run_leakage_audit(
             "A rolling statistic uses samples after the anchor.",
             "feature_pipeline.feature_rows",
             "Future mutation/truncation probes must leave every past feature byte-identical.",
-            "test_w11_leakage.py::test_future_mutation_invariance",
+            "test_leakage_audit.py::test_future_mutation_invariance",
             result_for("future_mutation"),
             "Covers the registered feature set only.",
             "Future leakage would make the model clairvoyant at prediction time.",
@@ -665,7 +665,7 @@ def run_leakage_audit(
             "A command, door or electrical state after t enters X_t.",
             "feature_pipeline._compute_one",
             "The same future mutation probe mutates all post-anchor command/state fields.",
-            "test_w11_leakage.py::test_future_mutation_invariance",
+            "test_leakage_audit.py::test_future_mutation_invariance",
             result_for("future_mutation"),
             "Feature definitions are frozen only by the W10 registry identity.",
             "A post-intervention state in X cannot be known by Controller A.",
@@ -698,7 +698,7 @@ def run_leakage_audit(
             "A decision threshold is tuned using locked-test outcomes.",
             "grouped_evaluation.validate_run_population / risk_threshold",
             "The operating threshold is predeclared in the config; locked-test runs are refused before prediction.",
-            "test_w11_leakage.py::test_locked_test_boundary",
+            "test_leakage_audit.py::test_locked_test_boundary",
             result_for("locked_test"),
             "The numeric 0.5 is an illustrative development operating point, not a tuned test result.",
             "Test-tuned thresholds overstate deployable performance.",
@@ -754,7 +754,7 @@ def run_leakage_audit(
             "A repeated sample delivery is treated as a new independent observation.",
             "feature_pipeline._dedupe_samples / event_evaluator.build_warning_episodes",
             "Contradictory duplicate identities fail closed; identical duplicates are deduplicated.",
-            "test_w11_leakage.py::test_contradictory_duplicate_delivery_is_refused",
+            "test_leakage_audit.py::test_contradictory_duplicate_delivery_is_refused",
             result_for("duplicate_delivery"),
             "Adapter-level dedup depends on the quality of sample identity.",
             "Repeated deliveries can inflate sample counts and apparent warning episodes.",

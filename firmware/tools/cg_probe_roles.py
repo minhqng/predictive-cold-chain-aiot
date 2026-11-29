@@ -7,7 +7,7 @@ The operator-frozen as-built record and the checked-in W02 firmware/host map sta
 different things about **three of the four slots**, and the host analysis layer
 previously encoded the exclusion as a hand-written boolean per representation:
 
-* `evidence/A/W02/sensor-rom-map.yaml:60-92` puts T1 `287088CA00000051` at
+* `firmware/tools/fixtures/sensor-rom-map.yaml:60-92` puts T1 `287088CA00000051` at
   `position_semantics: near_door`, T2 `28AEBF2200000006` at `center` and T3
   `28CBE9CA00000072` at `far_opposite`, all with `physical_label: PENDING` and
   `physical_position_verified: false`, while `283BE5C9000000A9` sits under `spare:`
@@ -42,7 +42,7 @@ Scope
 Host analysis only. This does not touch firmware C code - the live frames still read
 `t2_role=HOT_SIDE` with `t1/t3/t4_role=UNASSIGNED` and the boot line still labels
 every probe `ROLE_ASSIGNED_PHYSICAL_LABEL_PENDING`
-(`evidence/A/W02/sensor-rom-map.yaml:28`). Do not describe the firmware as knowing
+(`firmware/tools/fixtures/sensor-rom-map.yaml:28`). Do not describe the firmware as knowing
 these positions.
 """
 
@@ -342,7 +342,7 @@ def air_only_pairwise_mean_differences(stats: dict) -> dict:
 
 
 #: Where the superseded plan map lives, relative to the repository root.
-W02_PLAN_MAP_RELPATH = "evidence/A/W02/sensor-rom-map.yaml"
+W02_PLAN_MAP_RELPATH = "firmware/tools/fixtures/sensor-rom-map.yaml"
 
 #: Plan `position_semantics` tokens mapped to the as-built position vocabulary.
 #: Anything not listed here is reported as its own string, never guessed at.
@@ -413,7 +413,7 @@ def superseded_plan_disclosure(path: pathlib.Path | None = None) -> dict[str, ob
     """Every slot where the checked-in W02 plan and the frozen as-built map differ.
 
     This used to be a hand-written sentence naming T2 alone. It is now recomputed from
-    `evidence/A/W02/sensor-rom-map.yaml`, and the test over it fails if the list ever
+    `firmware/tools/fixtures/sensor-rom-map.yaml`, and the test over it fails if the list ever
     shrinks: the plan misdescribes the chamber as a whole - T1 `near_door` against
     CHAMBER_CENTER, T2 `center` against TEC_HOT_SIDE, T3 `far_opposite` against
     CHAMBER_BOTTOM - while the probe that was supposed to sit near the door is the one

@@ -11,6 +11,7 @@
 #include "freertos/task.h"
 
 #include "esp_timer.h"
+#include "esp_system.h"
 
 #include "coldguard_config.h"
 #include "cg_crc16.h"
@@ -39,6 +40,28 @@ typedef struct {
     uint8_t rx[CG_PZEM_RX_MAX];
 } cg_link_result_t;
 
+/* Bounded storage: no diagnostic serial writes occur during RX or before
+ * the power validity observation has been published. One owner: power_task. */
+typedef struct {
+    int64_t start_us, end_us;
+    uint32_t chunk_ms[8];
+    uint8_t chunk_len[8], chunks, chunks_dropped;
+    cg_rs485_diag_t before, after;
+    cg_link_result_t link;
+    const char *end;
+} cg_attempt_diag_t;
+static cg_attempt_diag_t s_trace[CG_PZEM_MAX_ATTEMPTS];
+static uint8_t s_trace_count;
+
+static void diagnostic_end(cg_attempt_diag_t *trace, const cg_link_result_t *link,
+                           const char *end)
+{
+    trace->end_us = esp_timer_get_time();
+    trace->link = *link;
+    trace->end = end;
+    cg_rs485_get_diag(&trace->after);
+}
+
 static void hex_encode(const uint8_t *data, size_t len, char *out, size_t cap)
 {
     static const char digits[] = "0123456789ABCDEF";
@@ -60,6 +83,41 @@ static void framing_string(char *out, size_t cap)
     (void)snprintf(out, cap, "%d%c%d", CG_RS485_DATA_BITS, parity, CG_RS485_STOP_BITS);
 }
 
+static void diagnostic_log(const uint8_t *tx, size_t tx_len, uint8_t function)
+{
+    for (uint8_t i = 0; i < s_trace_count; i++) {
+        const cg_attempt_diag_t *t = &s_trace[i];
+        char tx_hex[17], rx_hex[CG_PZEM_RX_MAX * 2 + 1];
+        hex_encode(tx, tx_len, tx_hex, sizeof(tx_hex));
+        hex_encode(t->link.rx, t->link.rx_len, rx_hex, sizeof(rx_hex));
+        cg_log_line("#CG PZEM_DIAG fc=%u poll=%lu attempt=%u start_us=%lld duration_us=%lld end=%s status=%s chunks_dropped=%u",
+                    function, (unsigned long)s_seq, i + 1, (long long)t->start_us,
+                    (long long)(t->end_us - t->start_us), t->end,
+                    cg_pzem_status_name(t->link.status), t->chunks_dropped);
+        cg_log_line("#CG PZEM_DIAG_RAW start_us=%lld tx=%s rx=%s echo_prefix_exact=%u rx_len=%u cap=%u",
+                    (long long)t->start_us, tx_hex, rx_hex,
+                    t->link.rx_len >= tx_len && memcmp(tx, t->link.rx, tx_len) == 0,
+                    t->link.rx_len, (unsigned)sizeof(t->link.rx));
+        cg_log_line("#CG UART_DIAG start_us=%lld frame=%lu parity=%lu fifo=%lu full=%lu break=%lu qfull=%lu read_err=%lu driver_err=%lu",
+                    (long long)t->start_us,
+                    (unsigned long)(t->after.frame_err - t->before.frame_err),
+                    (unsigned long)(t->after.parity_err - t->before.parity_err),
+                    (unsigned long)(t->after.fifo_ovf - t->before.fifo_ovf),
+                    (unsigned long)(t->after.buffer_full - t->before.buffer_full),
+                    (unsigned long)(t->after.breaks - t->before.breaks),
+                    (unsigned long)(t->after.queue_full - t->before.queue_full),
+                    (unsigned long)(t->after.read_err - t->before.read_err),
+                    (unsigned long)(t->after.driver_err - t->before.driver_err));
+        cg_log_line("#CG UART_DIAG_IO start_us=%lld written=%d tx_wait=%d stale=%u buffered=%u first_read_us=%lld last_read_us=%lld",
+                    (long long)t->start_us, t->after.written, t->after.tx_wait,
+                    (unsigned)t->before.buffered, (unsigned)t->after.buffered,
+                    (long long)t->after.first_read_us, (long long)t->after.last_read_us);
+        for (uint8_t c = 0; c < t->chunks && c < 8; c++)
+            cg_log_line("#CG PZEM_DIAG_CHUNK start_us=%lld index=%u returned_ms=%lu len=%u",
+                        (long long)t->start_us, c, (unsigned long)t->chunk_ms[c], t->chunk_len[c]);
+    }
+}
+
 static void log_config_line(void)
 {
     char framing[8];
@@ -67,6 +125,8 @@ static void log_config_line(void)
     cg_log_line("%s %s slave=%d baud=%d framing=%s dir=%s read_only=1", CG_LOG_PREFIX,
                 CG_LOG_PZEM_CFG, CG_PZEM_SLAVE_ADDRESS, CG_RS485_BAUD, framing,
                 cg_rs485_dir_mode() == CG_RS485_MODE_MANUAL ? "MANUAL" : "AUTO");
+    cg_log_line("#CG UART_DIAG_CFG build=uart-pzem-diag-20261125-v1 reset_reason=%d event_queue=64 supply_adc=NONE",
+                (int)esp_reset_reason());
 }
 
 /* Sends one request and reads until the expected frame (or exception) is
@@ -80,6 +140,7 @@ static cg_link_result_t link_transaction(const uint8_t *request, size_t request_
 
     memset(&result, 0, sizeof(result));
     result.status = CG_PZEM_TIMEOUT;
+    s_trace_count = 0;
 
 #if CG_FAULT_INJECTION
     /* A-W21-03: disable the PZEM communication path at the transport boundary.
@@ -100,10 +161,16 @@ static cg_link_result_t link_transaction(const uint8_t *request, size_t request_
         result.rx_len = 0;
         result.frame_offset = 0;
         result.frame_len = 0;
+        cg_attempt_diag_t *trace = &s_trace[s_trace_count++];
+        memset(trace, 0, sizeof(*trace));
+        trace->start_us = esp_timer_get_time();
+        cg_rs485_get_diag(&trace->before);
+        const char *end = "DEADLINE";
 
         cg_rs485_flush_input();
         if (!cg_rs485_write(request, request_len)) {
             result.status = CG_PZEM_UART_ERR;
+            diagnostic_end(trace, &result, "TX_ERROR");
             continue;
         }
 
@@ -129,10 +196,15 @@ static cg_link_result_t link_transaction(const uint8_t *request, size_t request_
                 break;
             }
             if (received == 0) {
+                end = "READ_EMPTY";
                 break;
             }
 
             rx_len += (size_t)received;
+            if (trace->chunks < 8) {
+                trace->chunk_ms[trace->chunks] = (uint32_t)((esp_timer_get_time() - trace->start_us) / 1000);
+                trace->chunk_len[trace->chunks++] = (uint8_t)received;
+            } else trace->chunks_dropped++;
             const uint8_t *frame = NULL;
             size_t frame_len = 0U;
             last_extract = cg_pzem_extract_response(result.rx, rx_len, &frame, &frame_len);
@@ -156,6 +228,7 @@ static cg_link_result_t link_transaction(const uint8_t *request, size_t request_
                   frame[0] == CG_PZEM_SLAVE_ADDRESS &&
                   frame[1] == (uint8_t)(expected_function | 0x80U)));
             if (expected_frame) {
+                end = "EXPECTED_FRAME";
                 break;
             }
             /* Echo, prefix, a wrong slave/function, a bad CRC, or a partial
@@ -167,13 +240,16 @@ static cg_link_result_t link_transaction(const uint8_t *request, size_t request_
         result.rx_len = (uint8_t)rx_len;
         if (uart_error) {
             result.status = CG_PZEM_UART_ERR;
+            diagnostic_end(trace, &result, "READ_ERROR");
             continue;
         }
         if (rx_len == 0U) {
             result.status = CG_PZEM_TIMEOUT;
+            diagnostic_end(trace, &result, end);
             continue;
         }
         result.status = last_extract;
+        diagnostic_end(trace, &result, rx_len == sizeof(result.rx) ? "RX_CAP" : end);
         return result; /* valid frame -> parser; otherwise the extractor result */
     }
 
@@ -248,6 +324,7 @@ static void poll_once(void)
         cg_health_registry_beat(CG_PRODUCER_POWER, obs_ms);
     }
 
+    diagnostic_log(request, request_len, CG_PZEM_FC_READ_INPUT);
     cg_log_line(
         "%s %s uptime_ms=%lld seq=%lu status=%s slave=%d v=%s i=%s p=%s e=%s crc_ok=%d "
         "attempts=%d exc=%d ok=%lu fail=%lu tx=%s rx=%s",
@@ -285,6 +362,7 @@ static void maybe_read_range(void)
     const size_t request_len = cg_pzem_build_read_range(CG_PZEM_SLAVE_ADDRESS, request);
     const cg_link_result_t link =
         link_transaction(request, request_len, CG_PZEM_FC_READ_HOLDING, CG_PZEM_RANGE_FRAME_LEN);
+    diagnostic_log(request, request_len, CG_PZEM_FC_READ_HOLDING);
 
     cg_pzem_status_t status = link.status;
     if (link.frame_len > 0U) {

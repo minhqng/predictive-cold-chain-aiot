@@ -1,15 +1,18 @@
-"""One command that runs every W02 check available without hardware.
+"""One command that runs every hardware-free product check available.
 
     py firmware/tools/run_all_checks.py
 
 Runs, in order:
 
 1. the host-tool unit/integration suite (``unittest``, standard library);
-2. the firmware static contract checks (``cg_check_firmware.py``);
-3. the W02 evidence dossier validator (``evidence/A/W02/validate_w02.py``).
+2. the firmware static contract checks (sensor foundation, power/RS-485/PZEM,
+   TEC commissioning, telemetry and command/ACK layers);
+3. the pinned replay of the archived hardware dossiers against their original
+   frozen revision (see ``replay_dossier_validation.py``).
 
-Exit code 0 only when all three pass. The script prints one line per
-check so a reviewer can see exactly what was executed.
+Exit code 0 only when all layers pass. The script prints one line per check so
+a reviewer can see exactly what was executed. No check compiles the firmware
+or touches hardware: the compile check runs in CI (ESP-IDF container build).
 """
 
 from __future__ import annotations
@@ -20,6 +23,14 @@ import sys
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = TOOLS.parents[1]
+
+STATIC_CHECKS = (
+    "cg_check_firmware.py",
+    "cg_check_firmware_power.py",
+    "cg_check_firmware_tec.py",
+    "cg_check_firmware_telemetry.py",
+    "cg_check_firmware_commands.py",
+)
 
 
 def run(label: str, args: list[str], cwd: pathlib.Path) -> tuple[bool, str]:
@@ -36,17 +47,22 @@ def main() -> int:
             ["-m", "unittest", "discover", "-s", "tests", "-t", "tests"],
             TOOLS,
         ),
-        (
-            "firmware: static contract checks",
-            [str(TOOLS / "cg_check_firmware.py"), "--quiet"],
-            REPO_ROOT,
-        ),
-        (
-            "evidence: W02 dossier validator",
-            [str(REPO_ROOT / "evidence" / "A" / "W02" / "validate_w02.py")],
-            REPO_ROOT / "evidence" / "A" / "W02",
-        ),
     ]
+    for checker in STATIC_CHECKS:
+        checks.append(
+            (
+                f"firmware: static contract checks ({checker})",
+                [str(TOOLS / checker), "--quiet"],
+                REPO_ROOT,
+            )
+        )
+    checks.append(
+        (
+            "dossiers: pinned historical replay",
+            [str(TOOLS / "replay_dossier_validation.py")],
+            REPO_ROOT,
+        )
+    )
 
     failures = 0
     for label, args, cwd in checks:
@@ -60,14 +76,13 @@ def main() -> int:
 
     print()
     if failures:
-        print(f"W02 CHECKS: {len(checks) - failures}/{len(checks)} passed - {failures} FAILED")
+        print(f"PRODUCT CHECKS: {len(checks) - failures}/{len(checks)} passed - {failures} FAILED")
         print("Reminder: no check here compiles the firmware or touches hardware.")
         return 1
 
-    print(f"W02 CHECKS: {len(checks)}/{len(checks)} passed")
+    print(f"PRODUCT CHECKS: {len(checks)}/{len(checks)} passed")
     print("Reminder: no check here compiles the firmware or touches hardware.")
-    print("Compile check: Espressif idf docker build (see repository README).")
-    print("Hardware still pending: firmware door-edge run (#CG DOOR_EDGE + door-test.csv), firmware consistency CSV (>=600 samples), physical labeling, H0 mechanical.")
+    print("Compile check: ESP-IDF container build (see CI and the repository README).")
     return 0
 
 

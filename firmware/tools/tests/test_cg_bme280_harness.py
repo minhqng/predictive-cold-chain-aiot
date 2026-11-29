@@ -15,7 +15,7 @@ TOOLS = TESTS.parent
 MAIN = TOOLS.parent / "main"
 sys.path.insert(0, str(TESTS))
 
-from test_cg_w05_harness import build_with_gcc, build_with_msvc  # noqa: E402
+from test_cg_telemetry_foundation_harness import build_with_gcc, build_with_msvc  # noqa: E402
 from test_cg_tec_state_machine import find_gcc, find_vcvars  # noqa: E402
 
 HARNESS = TESTS / "cg_bme280_harness.c"

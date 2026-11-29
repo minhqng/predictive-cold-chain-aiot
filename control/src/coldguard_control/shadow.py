@@ -1,4 +1,4 @@
-"""W17 predictive shadow adapter with an explicit no-command invariant.
+"""predictive shadow adapter with an explicit no-command invariant.
 
 W17 Shadow Exit Report aggregates:
 - False policy transitions

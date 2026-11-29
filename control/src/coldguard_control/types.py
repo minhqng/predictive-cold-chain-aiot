@@ -1,4 +1,4 @@
-"""Frozen vocabulary for the ColdGuard policy core (Member D, W01-W13).
+"""Frozen vocabulary for the ColdGuard policy core (control, W01-W13).
 
 Every name and meaning here is traceable to the canonical documents:
 

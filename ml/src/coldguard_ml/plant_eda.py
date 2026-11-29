@@ -1,4 +1,4 @@
-"""W07 plant EDA, repeatability and pairing-input analysis (B-W07-01 … B-W07-04).
+"""plant EDA, repeatability and pairing-input analysis (B-W07-01 … B-W07-04).
 
 The module consumes the W04 normalized capture model and the W05/W06
 diagnostics. It adds no competing parser, run validator or timing

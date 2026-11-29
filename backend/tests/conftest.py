@@ -12,8 +12,8 @@ from tests.command_testkit import db_engine  # noqa: F401  (registers the fixtur
 def isolate_destructive_legacy_migrations(request, monkeypatch):
     """Migration rollback proofs must not delete or downgrade campaign evidence."""
     module = request.node.path.name
-    destructive = module in {"test_migration_w02.py", "test_migration_w03.py", "test_migration_w04.py"} or (
-        module == "test_migration_w05.py" and request.node.originalname == "test_migration_0006_upgrade_and_downgrade"
+    destructive = module in {"test_migration_raw_ingest.py", "test_migration_ingest_gates.py", "test_migration_history_fences.py"} or (
+        module == "test_migration_storage_baseline.py" and request.node.originalname == "test_migration_0006_upgrade_and_downgrade"
     ) or (
         module == "test_twin.py" and request.node.originalname == "test_upgrade_keeps_populated_w03_history_without_promoting_it"
     )
@@ -31,3 +31,12 @@ def isolate_destructive_legacy_migrations(request, monkeypatch):
         or (target.host, target.port or 5432, target.database) == (suite.host, suite.port or 5432, suite.database)):
         raise ValueError("destructive migration database must be a separate direct loopback disposable database")
     monkeypatch.setenv("COLDGUARD_TEST_DATABASE_URL", value)
+
+
+@pytest.fixture
+def offline_validation_database_url(monkeypatch):
+    """A parseable URL for validation-only requests that must not open a DB connection."""
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql+psycopg://validation:unused@127.0.0.1:1/validation",
+    )

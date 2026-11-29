@@ -3,7 +3,7 @@
  *
  * No application source or header calls a network API: no Wi-Fi, HTTP, MQTT,
  * lwIP, TLS or BSD socket use exists. Static check 8 in
- * firmware/tools/cg_check_firmware_w04.py enforces that on this tree. Within
+ * firmware/tools/cg_check_firmware_tec.py enforces that on this tree. Within
  * these sources the only command path is the local UART console and the only
  * authorization is the boot token printed there, so this application opens no
  * remote way to override a protection. Whether network objects from ESP-IDF

@@ -1,4 +1,4 @@
-"""W03 state mapping, SAFE_LOCAL entry/exit and input-contract tests."""
+"""state mapping, SAFE_LOCAL entry/exit and input-contract tests."""
 
 from __future__ import annotations
 

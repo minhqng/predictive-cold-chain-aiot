@@ -1,4 +1,4 @@
-"""W12 EWT assessment and the strict EWT/AIW separation (B-W12-03).
+"""EWT assessment and the strict EWT/AIW separation (B-W12-03).
 
 Synthetic timing cases exist only to exercise the W04 contract. They are never
 physical evidence and never establish AIW.

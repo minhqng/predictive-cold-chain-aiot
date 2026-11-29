@@ -1,4 +1,4 @@
-"""W22 review discriminators; owned fixtures only, never physical acceptance."""
+"""review discriminators; owned fixtures only, never physical acceptance."""
 
 import json
 import os

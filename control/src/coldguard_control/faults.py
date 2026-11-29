@@ -1,4 +1,4 @@
-"""Safe fault-injection protocol and fault oracle (Member D, W10).
+"""Safe fault-injection protocol and fault oracle (control, W10).
 
 Scope (Doc 05D section 42): define fault tests that prove the *mechanism*
 without damaging hardware. This module is pure: it names injection classes,

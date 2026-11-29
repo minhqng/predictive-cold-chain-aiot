@@ -1,0 +1,142 @@
+{
+  "model_version": "leader-real-temp60-xgb-demo-20261113",
+  "model_artifact_sha256": "229374b60aab4c82d7cea075b33d0a24cf69c55c362d98ceffbf23de547b8232",
+  "feature_schema_hash": "4cd608d8c08b3876e5b56752a07996ee930ff1731fdd3df2c9c15587062a4ef0",
+  "ordered_feature_ids": [
+    "T_chamber_mean_c",
+    "T_chamber_max_c",
+    "T_chamber_min_c",
+    "T_chamber_spread_c",
+    "T_center_c",
+    "T_bottom_c",
+    "T_near_door_c",
+    "rolling_mean_temperature_60s",
+    "rolling_std_temperature_60s",
+    "rolling_min_temperature_60s",
+    "rolling_max_temperature_60s",
+    "past_only_slope_c_per_min_60s",
+    "past_only_temperature_delta_60s",
+    "past_only_spatial_spread_60s",
+    "cooling_voltage_v",
+    "cooling_current_a"
+  ],
+  "feature_version": "CG-FEAT-1.1-REALSUBSET-BMEFREE",
+  "horizon_s": 60,
+  "model_task": "temperature_forecast",
+  "objective": "reg:squarederror",
+  "target_transform": "delta_from_current_chamber_mean",
+  "baseline_feature_id": "T_chamber_mean_c",
+  "training_data_class": "REAL_PHYSICAL",
+  "release_eligibility": "EXPERIMENTAL_DEMO_ONLY",
+  "raw_native_load_prohibited": false,
+  "model_library": "xgboost",
+  "model_library_version": "3.4.1",
+  "model_format": "ubj",
+  "training_min": {
+    "T_chamber_mean_c": 21.31266666666667,
+    "T_chamber_max_c": 21.625,
+    "T_chamber_min_c": 20.875,
+    "T_chamber_spread_c": 0.0,
+    "T_center_c": 20.875,
+    "T_bottom_c": 21.625,
+    "T_near_door_c": 21.438,
+    "rolling_mean_temperature_60s": 21.338727777777777,
+    "rolling_std_temperature_60s": 0.007110494764956409,
+    "rolling_min_temperature_60s": 21.31266666666667,
+    "rolling_max_temperature_60s": 21.375333333333334,
+    "past_only_slope_c_per_min_60s": -2.496007779938872,
+    "past_only_temperature_delta_60s": -2.459000000000003,
+    "past_only_spatial_spread_60s": 0.09077083333333344,
+    "cooling_voltage_v": 11.76,
+    "cooling_current_a": 0.0
+  },
+  "training_max": {
+    "T_chamber_mean_c": 30.041666666666668,
+    "T_chamber_max_c": 30.188,
+    "T_chamber_min_c": 29.812,
+    "T_chamber_spread_c": 1.1259999999999977,
+    "T_center_c": 30.125,
+    "T_bottom_c": 29.812,
+    "T_near_door_c": 30.188,
+    "rolling_mean_temperature_60s": 30.01001666666667,
+    "rolling_std_temperature_60s": 0.7205478467847731,
+    "rolling_min_temperature_60s": 29.979,
+    "rolling_max_temperature_60s": 30.125,
+    "past_only_slope_c_per_min_60s": 2.3765901639344262,
+    "past_only_temperature_delta_60s": 2.3329999999999984,
+    "past_only_spatial_spread_60s": 1.05005,
+    "cooling_voltage_v": 11.95,
+    "cooling_current_a": 9.99
+  },
+  "source_hashes": {
+    "H8-C-600s-TEC-100pct-normalized.csv": "ca6c4cb03d8d3f7ccdbcf6c1c47c1948f61996a80892423a1e897c0923b649e2",
+    "H8-E-1800s-TEC-100pct-normalized.csv": "0db8ffe30c69f49faa26dfaf7a2448fbfa83e8439d7ed95828c6eca7ba52ec9c",
+    "S1-20261107-between-window-normalized.csv": "623eb5c8029fae17fb3cb9a9f1f61acbf34dcaffc379f7dd0484adacc43217e1",
+    "S2-20261107-between-window-normalized.csv": "42a71969f31412482195b88e54849c23a87eba375ff4edfc7779ac1acc069087",
+    "W10-02-normalized.csv": "36bddca2ecfc4f741512018102508cf8a441d96fb3b50efe8bafb4f2740f53d8",
+    "W10-03-run1-normalized.csv": "06f93c3c851e6815b9a4c8c9e24898c173790b2eba149c257af6d5a3cf006335",
+    "W10-03-run2-normalized.csv": "37101f71252d0a8df092176b821b09143b7e8d73526f10162937bb4916314b10",
+    "W10-03-run3-normalized.csv": "994606017b9615a139f98b988031199271927772287b79bee902f76725d84803",
+    "W10-03-run4-normalized.csv": "d55c94575b07930db78c9cf8ea08a9dd73e2b776e03512363bb0c10268d3d456",
+    "a-w07-03-trial-2-be89bf4a-normalized.csv": "c3967dcb01da85964c0189ab4d7a89ad167e2282b1fd48d4a1977464c868a14c",
+    "a-w07-03-trial-3-f44c9bed-normalized.csv": "d22055c854e497d21cea2b2e4d33e664e27d4d53c5c4d7f21dd079ff122adbb6",
+    "trial1-imported-normalized.csv": "414e182fa1546ae34237d5d7daf6208da20e36b555138ec501b31f73b39c33a8",
+    "trial2-normalized.csv": "ee0562a481466dcbac568d89063f062af3a241afdae88299559c49154267d199",
+    "trial3-normalized.csv": "3d90f92c630c1ce46becbc85882fcf1d578f41fcaee0985bc024acf1f9dd4848",
+    "trial4-normalized.csv": "29c6e0b1e55552350de54584cf4f4159df94fb72b217cec19a46f3981638d6f9"
+  },
+  "split": {
+    "train_boots": [
+      "56044b74",
+      "be89bf4a",
+      "c4ff0ab3",
+      "f44c9bed"
+    ],
+    "test_boots": [
+      "4a21a645",
+      "73311d0c",
+      "c20d17f6"
+    ],
+    "holdout_rule": "chronological: holds out every capture started on the latest date",
+    "holdout_date": "2026-11-07",
+    "boot_overlap": []
+  },
+  "metrics": {
+    "test_rows": 2640,
+    "test_boots": [
+      "4a21a645",
+      "73311d0c",
+      "c20d17f6"
+    ],
+    "train_rows": 3780,
+    "train_boots": [
+      "56044b74",
+      "be89bf4a",
+      "c4ff0ab3",
+      "f44c9bed"
+    ],
+    "test_delta_mean": 0.01561710858585862,
+    "test_delta_std": 0.03058934339108369,
+    "model": {
+      "mae_absolute_c": 0.039167638997855435,
+      "rmse_absolute_c": 0.053440826444450966,
+      "mae_delta_c": 0.039167638997855435,
+      "rmse_delta_c": 0.053440826444450966
+    },
+    "baseline_persistence": {
+      "mae_absolute_c": 0.02372948232323231,
+      "rmse_absolute_c": 0.03434533461301745,
+      "note": "forecast = current T_chamber_mean_c"
+    }
+  },
+  "parity": {
+    "fresh_reload_max_abs_diff": 0.0,
+    "tolerance": 1e-12
+  },
+  "limitations": [
+    "one chronological multi-boot holdout; not field accuracy",
+    "no calibration or production claim",
+    "small corpus (8 boots); labels only where t+60 s future is observed within 5 s gaps",
+    "delta target can be dominated by persistence on steady captures"
+  ]
+}

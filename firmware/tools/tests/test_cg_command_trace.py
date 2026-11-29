@@ -19,9 +19,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import cg_command_trace as trace  # noqa: E402
 
-DOSSIER = pathlib.Path(__file__).resolve().parents[3] / "evidence" / "A" / "W06"
-DEMO_CAPTURE = DOSSIER / "demo-command-capture.log"
-W04_CAPTURE = pathlib.Path(__file__).resolve().parents[3] / "evidence" / "A" / "W04" / "g1" / "41-g1-reset.log"
+FIXTURES = pathlib.Path(__file__).resolve().parents[3] / "firmware" / "tools" / "fixtures"
+DEMO_CAPTURE = FIXTURES / "demo-command-capture.log"
+W04_CAPTURE = pathlib.Path(__file__).resolve().parents[3] / "firmware" / "tools" / "fixtures" / "g1-reset.log"
 
 
 def _telem_template() -> str:
@@ -159,7 +159,7 @@ class TraceRealCaptureTests(unittest.TestCase):
         self.assertEqual(report["summary"]["verdict"], "NO_COMMAND_LINES_PRESENT")
 
     def test_the_shipped_demo_report_still_reproduces_from_the_delivered_capture(self) -> None:
-        published = json.loads((DOSSIER / "trace-host-demo.json").read_text(encoding="utf-8"))
+        published = json.loads((FIXTURES / "command-trace-demo.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as workdir:
             out = pathlib.Path(workdir) / "report.json"
             self.assertEqual(

@@ -1,4 +1,4 @@
-"""W20 deterministic freeze, refusal, rollback and actual frozen-package restore."""
+"""deterministic freeze, refusal, rollback and actual frozen-package restore."""
 
 import hashlib
 import json

@@ -1,4 +1,4 @@
-"""W05 diagnostic QA over the W04 normalized capture (B-W05-01/02/03/04).
+"""diagnostic QA over the W04 normalized capture (B-W05-01/02/03/04).
 
 This layer deliberately does not re-parse A/C wire formats and does not
 compute a second admission verdict. It consumes :class:`~coldguard_ml.intake.Capture`

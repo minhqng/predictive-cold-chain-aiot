@@ -300,8 +300,8 @@ introduced.
 ### 2.11 Current real-export checker result
 
 On the committed A export
-`evidence/A/W09/exports/CG-S1-H8C-600S.json` with
-`evidence/A/W09/s1-run-index.json`:
+`ml/tests/fixtures/CG-S1-H8C-600S.json` with
+`ml/tests/fixtures/s1-run-index.json`:
 
 - 957 rows, 65 delivered columns, structural status `VALID`;
 - provenance `PHYSICAL`; pinned source
@@ -378,7 +378,7 @@ any failed gate → EXCLUDED_OR_BLOCKED
 
 ### 3.3 Authoritative A evidence
 
-A's actual run index (`evidence/A/W09/s1-run-index.json`) and export
+A's actual run index (`ml/tests/fixtures/s1-run-index.json`) and export
 invalidation summary are the authority for run validity. Binding rules:
 
 - a **runs** entry is matched by `run_id` when both sides carry one,

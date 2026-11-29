@@ -169,7 +169,7 @@ ledger.
 ## 7. Artifacts and provenance
 
 ```text
-gate-b-readiness-W08.md
+audit-gate-b-readiness.md
 run-validation-W08.csv
 completeness-policy-W08.md
 development-split-plan-W08.md

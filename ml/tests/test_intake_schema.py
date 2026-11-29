@@ -3,8 +3,8 @@
 Programmatic cases use explicit synthetic fixtures; the two integration
 references are real, committed A evidence used read-only:
 
-* ``evidence/A/W09/exports/CG-S1-H8C-600S.json`` plus its companion CSV;
-* ``evidence/A/W09/s1-run-index.json`` (the authoritative A hand-off).
+* ``ml/tests/fixtures/CG-S1-H8C-600S.json`` plus its companion CSV;
+* ``ml/tests/fixtures/s1-run-index.json`` (the authoritative A hand-off).
 
 No fixture here is presented as a certified physical run.
 """
@@ -49,8 +49,8 @@ from coldguard_ml.intake import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-REAL_A_EXPORT = REPO_ROOT / "evidence/A/W09/exports/CG-S1-H8C-600S.json"
-REAL_A_INDEX = REPO_ROOT / "evidence/A/W09/s1-run-index.json"
+REAL_A_EXPORT = REPO_ROOT / "ml/tests/fixtures/CG-S1-H8C-600S.json"
+REAL_A_INDEX = REPO_ROOT / "ml/tests/fixtures/s1-run-index.json"
 C_FIXTURE = REPO_ROOT / "backend/fixtures/telemetry_v0.json"
 SCHEMA_CHECK = REPO_ROOT / "ml/scripts/schema-check.py"
 

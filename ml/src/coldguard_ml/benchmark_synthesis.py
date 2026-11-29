@@ -1,4 +1,4 @@
-"""W12 source-aware synthesis of the W11 grouped benchmark (B-W12-01).
+"""source-aware synthesis of the W11 grouped benchmark (B-W12-01).
 
 This module never retrains, never opens the locked test and never treats
 correlated feature windows as independent physical experiments. It fails

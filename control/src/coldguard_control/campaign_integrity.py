@@ -1,4 +1,4 @@
-"""Pure campaign-integrity module for Member D (W19).
+"""Pure campaign-integrity module for control (W19).
 
 Enforces controller identity locks, policy/config locks, and action/failure
 behavior; detects adaptive tuning, duplicate logical commands, nonsensical

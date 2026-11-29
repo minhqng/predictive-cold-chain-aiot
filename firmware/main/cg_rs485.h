@@ -51,3 +51,14 @@ void cg_rs485_flush_input(void);
 
 /* Compile-time mode for provenance logging. */
 cg_rs485_dir_mode_t cg_rs485_dir_mode(void);
+
+/* Diagnostic counters are cumulative, not proof of a supply disturbance.
+ * Only the power task may sample them; no extra UART reader is installed. */
+typedef struct {
+    uint32_t frame_err, parity_err, fifo_ovf, buffer_full, breaks, queue_full;
+    uint32_t read_err, driver_err;
+    size_t buffered;
+    int written, tx_wait;
+    int64_t first_read_us, last_read_us;
+} cg_rs485_diag_t;
+void cg_rs485_get_diag(cg_rs485_diag_t *out);

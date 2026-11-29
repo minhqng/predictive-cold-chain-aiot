@@ -1,45 +1,10 @@
-"""Owner-owned D→C→A command-path composition runner (W06/W13 prerequisite).
+"""Exercise reactive intent, canonical commands and device ACKs offline.
 
-Composes the immutable member implementations into one executable offline
-path, in the Doc 02 section 33 order, without modifying any member source:
-
-    Member D control intent (evaluate_policy)
-      -> Member D command validation (validate_command)
-      -> Member C Command envelope (Doc 02 section 28.1)
-      -> owner bridge dispatch (command_ack_bridge.dispatch_command)
-      -> Member A device serial record (firmware/main/cg_command.c surface)
-      -> device boundary acknowledgment (Member A's committed W06
-         ack-fixture.json records; the compiled W06 harness needs a native
-         toolchain that is not available in this environment)
-      -> owner bridge ingest (command_ack_bridge.ingest_ack)
-      -> Member C CommandAck envelope (Doc 02 section 32.3 shape)
-      -> observed command lifecycle (Member A's firmware/tools/
-         cg_command_trace.py stage promotion: COMMAND_SEEN -> DEVICE_ACK ->
-         APPLIED_STATE -> ELECTRICAL_VERIFIED -> THERMAL_VERIFIED).
-
-Authority and separation of claims (never conflated here):
-
-- The D policy decision is a *desired* intent, never an execution
-  (coldguard_control PolicyDecision "never an actuator command").
-- The D command decision separates *desired* from *accepted*; a command that
-  fails any matrix check is never dispatched, and a duplicate returns the
-  canonical status without re-actuation (Doc 02 sections 31.4, 32.1).
-- An ACK is protocol evidence only; the lifecycle ledger is produced by
-  Member A's own trace tool, which refuses to promote a stage without
-  evidence, so ACK alone blocks at APPLIED_STATE (Doc 02 sections 32.2, 33).
-- The device's clock-synchronization safety gate (cg_command.c
-  EPOCH_UNSYNCHRONIZED) remains the fail-closed authority; this runner never
-  fabricates a device clock, an ack_time, or a receipt-time TTL.
-- Member D's matrix version changes the accepted-command semantics: D#90's
-  ``LocalSafetyEvidence.clock_synchronized`` SAFETY_BLOCKs new actuation for
-  an unsynchronized clock; the runner supports both contracts explicitly and
-  records which matrix produced a report (``member_d_matrix`` field).
-- ``device_mode`` (Member A) and ``PolicyState`` (Member D) are different
-  vocabularies; the runner records both and never maps one into the other.
-
-Import layout mirrors ``backend/scripts/serial_gateway.py``: the checkout root
-is added to ``sys.path`` so Member A's committed ``firmware.tools`` parsers and
-Member D's ``coldguard_control`` package are used directly, unmodified.
+The runner keeps desired intent, admission, device ACK, applied state, and
+physical verification distinct. Recorded fixtures exercise the command path
+without granting serial or actuator authority. Device time stays fail-closed
+when its clock is unsynchronized. The ledger records the selected decision
+matrix, device mode and policy state for reproducible verification.
 """
 
 from __future__ import annotations
@@ -82,11 +47,12 @@ from .command_translation import CommandTranslationError
 from .contracts import Command
 
 DEFAULT_FIXTURE_PATH = (
-    _ROOT / "evidence" / "A" / "W06" / "ack-fixture.json"
+    _ROOT / "backend" / "fixtures" / "device-command-acks.json"
 )
 # The W06 harness demo capture ships Member A's real schema-3 telemetry line
 # shape; Member A's own trace tests reuse it as a template the same way.
-DEMO_CAPTURE_PATH = _ROOT / "evidence" / "A" / "W06" / "demo-command-capture.log"
+DEMO_CAPTURE_PATH = (_ROOT / "firmware" / "tools" / "fixtures"
+                     / "demo-command-capture.log")
 
 # A's W06 harness fixture uses reason=NONE for "no specific verdict";
 # Doc 02 section 32.1 reason vocabulary. An D decision whose reason_code is

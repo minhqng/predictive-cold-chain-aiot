@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-coldguard}
       POSTGRES_USER: ${POSTGRES_USER:-coldguard}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-coldguard_dev_only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -22,6 +22,10 @@ services:
   mosquitto:
     image: eclipse-mosquitto:2.1.2-alpine
     restart: "no"
+    entrypoint: ["/bin/sh", "/opt/coldguard/start-broker.sh"]
+    command: ["/usr/sbin/mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    tmpfs:
+      - /run/coldguard:mode=0755
     ports:
       - "127.0.0.1:1883:1883"
     volumes:
@@ -29,7 +33,8 @@ services:
       - ./mosquitto/acl.conf:/mosquitto/config/acl.conf:ro,z
       # Provisioned by infra/mosquitto/provision-dev.sh; git-ignored,
       # never committed. The broker fails closed without it.
-      - ./mosquitto/passwd:/mosquitto/config/passwd:ro,z
+      - ./mosquitto/passwd:/run/coldguard-provisioning/passwd:ro,z
+      - ./mosquitto/start-broker.sh:/opt/coldguard/start-broker.sh:ro,z
       - coldguard_mosquitto_data:/mosquitto/data
       - coldguard_mosquitto_log:/mosquitto/log
 
@@ -47,7 +52,7 @@ services:
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-coldguard}
       POSTGRES_USER: ${POSTGRES_USER:-coldguard}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-coldguard_dev_only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       MQTT_HOST: mosquitto
       MQTT_PORT: 1883
       # Backend MQTT ingestion identity (C-W02-03). Must match a principal
@@ -57,7 +62,7 @@ services:
       COLDGUARD_MQTT_ACK_INGEST: ${COLDGUARD_MQTT_ACK_INGEST:-false}
       COLDGUARD_RECONCILE_COMMANDS: ${COLDGUARD_RECONCILE_COMMANDS:-false}
       MQTT_USERNAME: ${MOSQUITTO_BACKEND_USER:-backend-ingest}
-      MQTT_PASSWORD: ${MOSQUITTO_BACKEND_PASSWORD:-backend_dev_only}
+      MQTT_PASSWORD: ${MOSQUITTO_BACKEND_PASSWORD:?Set MOSQUITTO_BACKEND_PASSWORD}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     healthcheck:

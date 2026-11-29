@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# ColdGuard product host checks:
+#   1. firmware host-tool unittest suite;
+#   2. firmware static contract checks (sensor foundation, power/RS-485/PZEM,
+#      TEC commissioning, telemetry, command/ACK);
+#   3. pinned replay of the archived hardware dossiers against their original
+#      frozen revision (full history checkout required);
+#   4. repository hygiene guard with its positive and negative self-tests.
+#
+# A green run is HOST CHECKS PASS only - never a bench or hardware pass.
+name: product host checks
+
+on:
+  push:
+    branches:
+      - main
+      - "integration/**"
+    paths:
+      - "firmware/**"
+      - "ci/**"
+      - ".github/workflows/host-checks.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: host-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-checks:
+    name: host checks (unittest + static + dossier replay + hygiene)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout (full history for pinned dossier replay)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Record environment
+        run: |
+          python3 --version
+          git rev-parse HEAD
+
+      - name: Product host checks (tools suite, static contracts, dossier replay)
+        run: python3 firmware/tools/run_all_checks.py
+
+      - name: Hygiene guard self-tests (positive and negative)
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest ci/test_hygiene_guard.py -q
+
+      - name: Repository hygiene guard (full final tree)
+        run: python3 ci/hygiene_guard.py

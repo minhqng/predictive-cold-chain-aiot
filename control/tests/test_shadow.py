@@ -1,4 +1,4 @@
-"""W17 shadow exit report tests."""
+"""shadow exit report tests."""
 import pytest
 
 from coldguard_control.shadow import (

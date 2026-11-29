@@ -11,7 +11,7 @@
 |---|---|
 | Owner | Member B |
 | Parent docs | `05B` §34 · `04` WEEK 06 · `01` §18 · `02` §§28–33 · `03` §§55–57 |
-| Implementation | `ml/src/coldguard_ml/timing_alignment.py`, `ml/scripts/event-alignment-W06.py` |
+| Implementation | `ml/src/coldguard_ml/timing_alignment.py`, `ml/scripts/align-events.py` |
 | Tests | `ml/tests/test_timing_alignment.py`, `ml/tests/fixtures/W06/` |
 | Status | v1 freeze of W06 event/timing interfaces; all physical results remain diagnostic until their named evidence gates |
 
@@ -253,7 +253,7 @@ Rules:
 | `ml/reports/W06/event-timeline-W06.csv` | typed events with provenance, identity, clock, quality, eligibility and delivery multiplicity |
 | `ml/reports/W06/response-summary-W06.csv` | command/ACK/applied/electrical/thermal relationships and explicit states |
 | `ml/reports/W06/timing-audit-W06.md` | scientific separation, source inventory, ledger, counts, diagnostics, duplicates, responses, limits |
-| `ml/reports/W06/timing-manifest-W06.json` | machine-readable manifest with code hash, revision, configs, ledger, events, diagnostics, dedup, responses and counts |
+| `ml/tests/fixtures/timing-manifest.json` | machine-readable manifest with code hash, revision, configs, ledger, events, diagnostics, dedup, responses and counts |
 
 The manifest records the analysis code SHA-256 and repository revision used for
 generation. A report generated from a previous code revision does not claim a

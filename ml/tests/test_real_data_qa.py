@@ -42,8 +42,8 @@ from test_intake_schema import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ML_ROOT = REPO_ROOT / "ml"
-REAL_A_EXPORT = REPO_ROOT / "evidence/A/W09/exports/CG-S1-H8C-600S.json"
-REAL_A_INDEX = REPO_ROOT / "evidence/A/W09/s1-run-index.json"
+REAL_A_EXPORT = REPO_ROOT / "ml/tests/fixtures/CG-S1-H8C-600S.json"
+REAL_A_INDEX = REPO_ROOT / "ml/tests/fixtures/s1-run-index.json"
 C_FIXTURE = REPO_ROOT / "backend/fixtures/telemetry_v0.json"
 CLI = ML_ROOT / "scripts" / "real-data-qa-v1.py"
 
@@ -1108,7 +1108,7 @@ def test_blocked_run_remains_blocked_in_manifest(tmp_path):
         [analysis],
         suite,
         config=analysis.config,
-        command="real-data-qa-v1.py --source evidence/A/W09/exports/CG-S1-H8C-600S.json",
+        command="real-data-qa-v1.py --source ml/tests/fixtures/CG-S1-H8C-600S.json",
         repository_revision="test-revision",
         source_index=None,
     )

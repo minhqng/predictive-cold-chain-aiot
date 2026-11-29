@@ -1,4 +1,4 @@
-"""Exception hierarchy for the ColdGuard ML pipeline (Member B).
+"""Exception hierarchy for the ColdGuard ML pipeline (research).
 
 Each public failure path is explicit per the W01 contracts
 (``ml/data-dictionary-v0.md`` §§3, 9, 13; ``ml/leakage-risk-register.md``):

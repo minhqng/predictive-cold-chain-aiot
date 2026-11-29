@@ -14,6 +14,19 @@
  * undefined macro as 0 and an edited configuration default would do nothing. */
 #include "coldguard_config.h"
 
+bool cg_bme280_recovery_due(cg_bme_read_result_t result, bool bus_ready,
+                            uint64_t now_ms, uint64_t *next_attempt_ms)
+{
+    const bool transport_failed = !bus_ready || result == CG_BME_READ_ABSENT ||
+        result == CG_BME_READ_TIMEOUT || result == CG_BME_READ_NACK ||
+        result == CG_BME_READ_SHORT;
+    if (next_attempt_ms == NULL || !transport_failed || now_ms < *next_attempt_ms) {
+        return false;
+    }
+    *next_attempt_ms = now_ms + 10000u;
+    return true;
+}
+
 #define CG_BME_TEMP_MIN_DC (-4000)
 #define CG_BME_TEMP_MAX_DC (8500)
 /* Humidity compensation is Q22.10 per the datasheet: 1024 units per %RH, so the

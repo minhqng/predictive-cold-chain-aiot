@@ -1,4 +1,4 @@
-"""Translate the Member A device command-ACK into the backend ACK envelope.
+"""Translate the device command-ACK into the backend ACK envelope.
 
 The Member A device emits ``#CG CMDACK`` as a flat space-separated ``key=value``
 serial record (firmware/main/cg_command.c:448; evidence/A/W06/ack-fixture.json).

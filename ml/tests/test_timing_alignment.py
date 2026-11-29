@@ -72,12 +72,12 @@ from coldguard_ml.timing_alignment import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ML_ROOT = REPO_ROOT / "ml"
-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "W06"
-REAL_A_EXPORT = REPO_ROOT / "evidence/A/W09/exports/CG-S1-H8C-600S.json"
-REAL_A_INDEX = REPO_ROOT / "evidence/A/W09/s1-run-index.json"
-DEMO_LOG = REPO_ROOT / "evidence/A/W06/demo-command-capture.log"
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "timing-alignment"
+REAL_A_EXPORT = REPO_ROOT / "ml/tests/fixtures/CG-S1-H8C-600S.json"
+REAL_A_INDEX = REPO_ROOT / "ml/tests/fixtures/s1-run-index.json"
+DEMO_LOG = REPO_ROOT / "firmware/tools/fixtures/demo-command-capture.log"
 C_FIXTURE = REPO_ROOT / "backend/fixtures/telemetry_v0.json"
-CLI = ML_ROOT / "scripts" / "event-alignment-W06.py"
+CLI = ML_ROOT / "scripts" / "align-events.py"
 
 
 def _fixture(name):

@@ -23,7 +23,7 @@ sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(TESTS))
 
 import cg_timing_analysis as timing  # noqa: E402
-from test_cg_telemetry_w05 import W04_CAPTURE, harness_fixture_line, v2_line  # noqa: E402
+from test_cg_telemetry_schema_compat import W04_CAPTURE, harness_fixture_line, v2_line  # noqa: E402
 
 
 class RealCaptureTests(unittest.TestCase):

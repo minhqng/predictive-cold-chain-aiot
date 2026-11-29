@@ -4,6 +4,8 @@
 #include "cg_ds18b20.h"
 
 #include <string.h>
+#include <stdio.h>
+#include <math.h>
 
 #include "coldguard_config.h"
 #include "cg_fault_inject.h"
@@ -20,6 +22,7 @@
 #define DS18B20_ALARM_HIGH 0x7F /* +127 C, alarm search not used in W02 */
 #define DS18B20_ALARM_LOW 0xC9  /* -55 C */
 #define DS18B20_CONFIG_12BIT 0x7F
+#define DS18B20_TRANSIENT_MAX_ATTEMPTS 3u
 
 const char *cg_quality_name(cg_thermal_quality_t quality)
 {
@@ -80,30 +83,24 @@ static void read_scratchpad(const uint8_t rom[8], uint8_t out[DS18B20_SCRATCHPAD
     cg_onewire_read_bytes(out, DS18B20_SCRATCHPAD_LEN);
 }
 
-void cg_ds18b20_read_probe(cg_role_t role, cg_probe_t *out)
+static cg_read_status_t read_probe_once(const uint8_t rom[8], cg_probe_t *out,
+                                        uint8_t sp[DS18B20_SCRATCHPAD_LEN], bool *sp_read)
 {
-    uint8_t rom[8];
-    uint8_t sp[DS18B20_SCRATCHPAD_LEN];
     int16_t raw;
     float celsius;
-
-    cg_rom_map_bytes(role, rom);
-
     out->valid = false;
+    *sp_read = false;
 
     if (!cg_onewire_reset()) {
-        out->status = CG_READ_NO_PRESENCE;
         out->present = false;
-        out->fail_count++;
-        return;
+        return CG_READ_NO_PRESENCE;
     }
 
     read_scratchpad(rom, sp);
+    *sp_read = true;
 
     if (cg_onewire_crc8(sp, 8) != sp[8]) {
-        out->status = CG_READ_CRC_FAIL;
-        out->fail_count++;
-        return;
+        return CG_READ_CRC_FAIL;
     }
 
     out->present = true;
@@ -114,23 +111,85 @@ void cg_ds18b20_read_probe(cg_role_t role, cg_probe_t *out)
         /* Documented power-on reset value: a real chamber at 85.0 C is not
          * a plausible bench condition, and reporting it would be worse
          * than reporting a missing sample. */
-        out->status = CG_READ_POWER_ON_RESET;
         out->celsius = celsius;
-        out->fail_count++;
-        return;
+        return CG_READ_POWER_ON_RESET;
     }
 
     if (celsius < CG_DS18B20_MIN_C || celsius > CG_DS18B20_MAX_C) {
-        out->status = CG_READ_OUT_OF_RANGE;
         out->celsius = celsius;
-        out->fail_count++;
-        return;
+        return CG_READ_OUT_OF_RANGE;
     }
 
-    out->status = CG_READ_OK;
     out->valid = true;
     out->celsius = celsius;
-    out->fail_count = 0;
+    return CG_READ_OK;
+}
+
+static const char *read_status_name(cg_read_status_t status)
+{
+    switch (status) {
+        case CG_READ_OK: return "OK";
+        case CG_READ_NO_PRESENCE: return "NO_PRESENCE";
+        case CG_READ_CRC_FAIL: return "CRC_FAIL";
+        case CG_READ_POWER_ON_RESET: return "POWER_ON_RESET";
+        case CG_READ_OUT_OF_RANGE: return "OUT_OF_RANGE";
+        default: return "UNKNOWN";
+    }
+}
+
+static void log_probe_attempt(cg_role_t role, const uint8_t rom[8],
+                              unsigned attempt, unsigned max_attempts,
+                              cg_read_status_t status, const char *outcome,
+                              const uint8_t sp[DS18B20_SCRATCHPAD_LEN], bool sp_read)
+{
+    char rom_hex[17];
+    cg_log_rom_hex(rom, rom_hex);
+    if (sp_read) {
+        char hex[DS18B20_SCRATCHPAD_LEN * 2u + 1u];
+        for (size_t i = 0; i < DS18B20_SCRATCHPAD_LEN; i++) {
+            (void)snprintf(&hex[i * 2u], 3u, "%02X", (unsigned)sp[i]);
+        }
+        cg_log_line("%s TEC event=DS18B20_READ role=%s rom=%s attempt=%u/%u "
+                    "status=%s outcome=%s sp=%s crc_calc=%02X crc_rx=%02X",
+                    CG_LOG_PREFIX, cg_role_name(role), rom_hex, attempt, max_attempts,
+                    read_status_name(status), outcome, hex,
+                    (unsigned)cg_onewire_crc8(sp, 8), (unsigned)sp[8]);
+    } else {
+        cg_log_line("%s TEC event=DS18B20_READ role=%s rom=%s attempt=%u/%u "
+                    "status=%s outcome=%s sp=UNREAD crc_calc=UNREAD crc_rx=UNREAD",
+                    CG_LOG_PREFIX, cg_role_name(role), rom_hex, attempt, max_attempts,
+                    read_status_name(status), outcome);
+    }
+}
+
+void cg_ds18b20_read_probe(cg_role_t role, cg_probe_t *out)
+{
+    uint8_t rom[8];
+    const unsigned max_attempts = (role == CG_ROLE_T3 || role == CG_ROLE_SPARE)
+        ? DS18B20_TRANSIENT_MAX_ATTEMPTS : 1u;
+    cg_rom_map_bytes(role, rom);
+    out->valid = false;
+    for (unsigned attempt = 1u; attempt <= max_attempts; attempt++) {
+        uint8_t sp[DS18B20_SCRATCHPAD_LEN] = {0};
+        bool sp_read;
+        const cg_read_status_t status = read_probe_once(rom, out, sp, &sp_read);
+        out->status = (uint8_t)status;
+        if (status == CG_READ_OK) {
+            out->fail_count = 0;
+            if (attempt > 1u) {
+                log_probe_attempt(role, rom, attempt, max_attempts, status, "RECOVERED", sp, sp_read);
+            }
+            return;
+        }
+        const bool retry = attempt < max_attempts &&
+            (status == CG_READ_NO_PRESENCE || status == CG_READ_CRC_FAIL);
+        log_probe_attempt(role, rom, attempt, max_attempts, status,
+                          retry ? "RETRY" : "INVALID", sp, sp_read);
+        if (!retry) {
+            out->fail_count++; /* Failed measurement cycles, not individual reads. */
+            return;
+        }
+    }
 }
 
 bool cg_ds18b20_convert_all(void)
@@ -141,6 +200,25 @@ bool cg_ds18b20_convert_all(void)
     cg_onewire_write_byte(DS18B20_CMD_SKIP_ROM);
     cg_onewire_write_byte(DS18B20_CMD_CONVERT_T);
     return true;
+}
+
+void cg_ds18b20_invalidate_conversion(cg_thermal_snapshot_t *out)
+{
+    for (size_t i = 0; i < cg_rom_map_size(); i++) {
+        cg_probe_t *probe = &out->probe[cg_rom_map_entries()[i].role];
+        probe->valid = false;
+        probe->status = CG_READ_NO_PRESENCE;
+        probe->celsius = NAN;
+        probe->fail_count++;
+    }
+    out->quality = CG_QUALITY_INVALID;
+    out->measurement_ok = 0;
+    out->measurement_expected = 0;
+    for (size_t i = 0; i < cg_rom_map_size(); i++) {
+        if (cg_rom_map_entries()[i].is_measurement_role) {
+            out->measurement_expected++;
+        }
+    }
 }
 
 void cg_ds18b20_enumerate(cg_thermal_snapshot_t *out)

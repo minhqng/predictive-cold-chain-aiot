@@ -1,0 +1,50 @@
+{
+  "schema": "coldguard.model.provenance.v1",
+  "model_version": "leader-real-temp60-xgb-demo-20261113",
+  "usage_scope": "EXPERIMENTAL_DEMO_ONLY",
+  "artifacts": {
+    "model.ubj": "229374b60aab4c82d7cea075b33d0a24cf69c55c362d98ceffbf23de547b8232",
+    "feature-schema.json": "3640b958e13678dfb09cf33758db9c6bccc8bee6b3a670cff6d2ca5b87a6760e",
+    "model-manifest.json": "870b5a7ecf2ae1dd9da5ae15565e70487414695a0f9b14708054a75bcc2ff9fd"
+  },
+  "feature_schema_canonical_sha256": "4cd608d8c08b3876e5b56752a07996ee930ff1731fdd3df2c9c15587062a4ef0",
+  "training_records": {
+    "base_commit": "326ed9fbd1ebf02f74c9a6c8c0e37c08c8a7edfa",
+    "trainer_sha256": "b49ed918002c211638bbda738f98598439f4d599850010b81c0757c7ad8cc026",
+    "trainer_dependency_sha256": "c2eaf1eb7a1766b51a71798942afe6072e3fd05e53af8b09c6e9d4375bd1d0a5",
+    "dataset_manifest_sha256": "5273e528e6505caf55dec79a5fccbe0e6407161c1fedb864b52a7160706cc72d",
+    "dataset_run_index_sha256": "53d476747c4a865ddec09492c9c49601a72ab766e9862faac0a2c9a43a22bbb4",
+    "source_provenance_sha256": "8ea26fc2e6873f2e456d8d16e0e72bf25fe50ba75fd267635e909ef21815c01f",
+    "training_result_sha256": "44f57d17d7f19dc1aaae450d9c13b3dba2fe9910f24b8fb4184cff1ab16aa0c6",
+    "captures": 18,
+    "frames": 9293,
+    "source_boots": 8,
+    "immutable_trainer_to_artifact_binding": false
+  },
+  "recorded_holdout": {
+    "train_rows": 3780,
+    "test_rows": 2640,
+    "train_boots": ["56044b74", "be89bf4a", "c4ff0ab3", "f44c9bed"],
+    "test_boots": ["4a21a645", "73311d0c", "c20d17f6"],
+    "model_mae_c": 0.039167638997855435,
+    "model_rmse_c": 0.053440826444450966,
+    "persistence_mae_c": 0.02372948232323231,
+    "persistence_rmse_c": 0.03434533461301745,
+    "persistence_wins": true,
+    "metrics_recomputed_during_consolidation": false
+  },
+  "historical_runtime_acceptance": {
+    "record_sha256": "72ea489e5e8f835f753d81eef58964378ec26a26ffdfc92591b79da213223626",
+    "status": "ACCEPTED_EXPERIMENTAL_DEMO",
+    "source": "REAL_SERIAL",
+    "scope": "source-laptop runtime integration only"
+  },
+  "evidence_owner_approval": false,
+  "limitations": [
+    "Training code and records are observable but were not committed with the artifact; exact code-to-artifact reproduction is not proven.",
+    "The dataset manifest requires all three chamber probes valid for the chamber mean, while the trainer averages any nonempty finite subset; label impact was not remeasured.",
+    "One chronological multi-boot holdout is not field accuracy, calibration, production readiness or control-causality evidence.",
+    "Persistence outperformed the model on the recorded holdout.",
+    "No sealed holdout rows or predictions were opened during consolidation."
+  ]
+}

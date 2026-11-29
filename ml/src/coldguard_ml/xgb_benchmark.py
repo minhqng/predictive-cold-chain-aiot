@@ -1,4 +1,4 @@
-"""W11 grouped XGBoost benchmark (B-W11-01 ... B-W11-06).
+"""grouped XGBoost benchmark (B-W11-01 ... B-W11-06).
 
 This module is deliberately a benchmark layer, not a production predictor:
 

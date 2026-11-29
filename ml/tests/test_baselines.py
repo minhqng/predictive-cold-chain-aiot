@@ -1,4 +1,4 @@
-"""W09 B0/B1 adversarial tests (Doc 05B §37, task §14 items 1-22)."""
+"""B0/B1 adversarial tests (Doc 05B §37, task §14 items 1-22)."""
 
 from __future__ import annotations
 
@@ -67,8 +67,8 @@ REPO_ROOT = Path(
     os.environ.get("W09_REPO_ROOT", Path(__file__).resolve().parents[2])
 )
 ML_ROOT = REPO_ROOT / "ml"
-REAL_A_EXPORT = REPO_ROOT / "evidence/A/W09/exports/CG-S1-H8C-600S.json"
-REAL_A_INDEX = REPO_ROOT / "evidence/A/W09/s1-run-index.json"
+REAL_A_EXPORT = REPO_ROOT / "ml/tests/fixtures/CG-S1-H8C-600S.json"
+REAL_A_INDEX = REPO_ROOT / "ml/tests/fixtures/s1-run-index.json"
 
 ROLES = {
     "t1": ("CHAMBER_CENTER", True),
@@ -786,23 +786,23 @@ import json
 import subprocess
 import tempfile
 
-W09_CLI = Path(
+BASELINE_CLI = Path(
     os.environ.get(
-        "W09_CLI", ML_ROOT / "scripts" / "baseline-evaluation-W09.py"
+        "BASELINE_CLI", ML_ROOT / "scripts" / "evaluate-baseline.py"
     )
 )
-W09_SENSITIVITY = Path(
+BASELINE_SENSITIVITY = Path(
     os.environ.get(
-        "W09_SENSITIVITY",
-        ML_ROOT / "baselines" / "sensitivity-example-W09.json",
+        "BASELINE_SENSITIVITY",
+        ML_ROOT / "baselines" / "sensitivity-example.json",
     )
 )
-W08_MANIFEST = ML_ROOT / "reports" / "W08" / "gate-b-manifest-W08.json"
+W08_MANIFEST = ML_ROOT / "tests" / "fixtures" / "gate-b-manifest-W08.json"
 
 
 def _run_cli(arguments):
     return subprocess.run(
-        [sys.executable, str(W09_CLI), *arguments],
+        [sys.executable, str(BASELINE_CLI), *arguments],
         cwd=ML_ROOT,
         capture_output=True,
         text=True,
@@ -824,7 +824,7 @@ def _base_args(output: Path, *, sensitivity: bool = True):
         "w09-test",
     ]
     if sensitivity:
-        args.extend(["--sensitivity", str(W09_SENSITIVITY)])
+        args.extend(["--sensitivity", str(BASELINE_SENSITIVITY)])
     return args
 
 
@@ -874,7 +874,7 @@ def test_w09_cli_malformed_w08_manifest_is_exit_1(tmp_path):
 
 
 def test_w09_cli_frozen_parameters_cannot_reference_invalid_real_run(tmp_path):
-    payload = json.loads(W09_SENSITIVITY.read_text(encoding="utf-8"))
+    payload = json.loads(BASELINE_SENSITIVITY.read_text(encoding="utf-8"))
     payload["parameter_status"] = "FROZEN"
     payload["freeze_evidence"] = "fabricated owner decision"
     payload["run_id"] = "CG-S1-INVALID"
@@ -981,7 +981,7 @@ def test_w09_cli_synthetic_control_label_never_physical(tmp_path):
             "--a-w08-manifest",
             str(W08_MANIFEST),
             "--parameters",
-            str(W09_SENSITIVITY),
+            str(BASELINE_SENSITIVITY),
             "--synthetic-control",
             "--out",
             str(tmp_path / "synthetic"),
@@ -1018,7 +1018,7 @@ def test_w09_cli_refuses_synthetic_parameters_without_flag(tmp_path):
             "--a-w08-manifest",
             str(W08_MANIFEST),
             "--parameters",
-            str(W09_SENSITIVITY),
+            str(BASELINE_SENSITIVITY),
             "--out",
             str(tmp_path / "out"),
         ]

@@ -180,7 +180,7 @@ Các bit lỗi: `UNAUTHORIZED`, `LIMITS_UNRESOLVED`, `STAGE_UNAVAILABLE`,
 - `ARM` và `CLEAR` đòi đúng token của boot hiện tại.
 - Một ARM chỉ ủy quyền **một** run; START thành công tiêu thụ ARM.
 - Mã nguồn và header ứng dụng không gọi API mạng nào (Wi-Fi/HTTP/MQTT/lwIP/TLS/
-  socket) — mục 8 của `cg_check_firmware_w04.py` kiểm tra bất biến này trên chính
+  socket) — mục 8 của `cg_check_firmware_tec.py` kiểm tra bất biến này trên chính
   cây giao hàng. Thành phần mặc định của ESP-IDF vẫn xuất hiện trên dòng link,
   nhưng link map của ảnh build không nằm trong PR này nên tệp này không tuyên bố
   gì về số object mà mỗi archive đóng góp. Phạm vi tuyên bố vì thế chỉ là mã ứng
@@ -273,7 +273,7 @@ Quy tắc dữ liệu:
   `OK` (mâu thuẫn firmware không lọt vào dataset).
 - `t_inside_c` lấy từ ROM `28AEBF2200000006` mà firmware gán role T2, và mang
   `t_inside_src=T2`. Nhãn vật lý của probe này **chưa** được xác nhận
-  (`ROLE_ASSIGNED_PHYSICAL_LABEL_PENDING`, `evidence/A/W02/sensor-rom-map.yaml`),
+  (`ROLE_ASSIGNED_PHYSICAL_LABEL_PENDING`, `firmware/tools/fixtures/sensor-rom-map.yaml`),
   còn các phiên bench sau này báo cùng ROM đó đang nằm trên khối tản nhiệt nóng.
   Đổi ngữ nghĩa đo từ "không khí trong khoang" (docs/01 §6) sang HOT_SIDE là thay
   đổi hợp đồng đo và phải qua review cấp dự án theo chính sách thay đổi của
@@ -663,6 +663,6 @@ Mỗi bước đều cần người vận hành phê duyệt và giám sát; t�
   `cg_tec_hw.c`, `cg_telemetry.{c,h}`, `cg_commission.c`.
 - Host tools: `firmware/tools/cg_telemetry_schema.py`,
   `firmware/tools/cg_build_telemetry.py`, `firmware/tools/cg_capture.py`.
-- Kiểm tra: `firmware/tools/cg_check_firmware_w04.py`,
+- Kiểm tra: `firmware/tools/cg_check_firmware_tec.py`,
   `firmware/tools/run_all_checks_w04.py`,
   `firmware/tools/tests/test_cg_tec_state_machine.py`.

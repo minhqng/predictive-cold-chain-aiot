@@ -1,4 +1,4 @@
-"""W11 grouped split, fold and metric semantics tests (B-W11-01/B-W11-03)."""
+"""grouped split, fold and metric semantics tests (B-W11-01/B-W11-03)."""
 
 from __future__ import annotations
 

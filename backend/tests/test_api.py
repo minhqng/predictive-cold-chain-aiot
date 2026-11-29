@@ -78,7 +78,7 @@ def test_get_device_state_returns_separated_twin_domains():
         app.state.db_engine = None
 
 
-def test_get_device_telemetry_validates_pagination_bounds():
+def test_get_device_telemetry_validates_pagination_bounds(offline_validation_database_url):
     # Validation errors should fail with HTTP 422 Unprocessable Entity
     resp_zero_limit = client.get("/api/devices/coldguard-001/telemetry?limit=0")
     assert resp_zero_limit.status_code == 422
@@ -229,7 +229,7 @@ def test_get_device_telemetry_returns_timing_and_provenance():
         app.state.db_engine = None
 
 
-def test_get_device_telemetry_rejects_inverted_time_range_with_422():
+def test_get_device_telemetry_rejects_inverted_time_range_with_422(offline_validation_database_url):
     response = client.get(
         "/api/devices/coldguard-001/telemetry"
         "?start_time=2026-11-07T12:00:00Z&end_time=2026-11-07T11:00:00Z"
@@ -253,14 +253,14 @@ def test_get_device_telemetry_rejects_inverted_time_range_with_422():
         "start_time=2026-11-07T11:00:00&end_time=2026-11-07T12:00:00Z",
     ],
 )
-def test_get_device_telemetry_rejects_naive_time_bounds_with_422(query):
+def test_get_device_telemetry_rejects_naive_time_bounds_with_422(query, offline_validation_database_url):
     """Naive timestamps are invalid user input: 422, never an unhandled 500."""
     response = client.get(f"/api/devices/coldguard-001/telemetry?{query}")
     assert response.status_code == 422
     assert "timezone-aware" in response.json()["detail"]
 
 
-def test_get_device_telemetry_rejects_clockless_with_event_basis_422():
+def test_get_device_telemetry_rejects_clockless_with_event_basis_422(offline_validation_database_url):
     response = client.get(
         "/api/devices/coldguard-001/telemetry?clockless_only=true&time_basis=event"
     )

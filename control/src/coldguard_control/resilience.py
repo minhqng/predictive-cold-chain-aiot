@@ -1,4 +1,4 @@
-"""W16 remote-path resilience gate for Controller B.
+"""remote-path resilience gate for Controller B.
 
 W16 Requirements:
 - Separate software-vector green from signed G4

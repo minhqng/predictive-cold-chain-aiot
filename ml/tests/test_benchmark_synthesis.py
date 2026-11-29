@@ -1,4 +1,4 @@
-"""W12 grouped synthesis: fail-closed inputs and honest statistical units."""
+"""grouped synthesis: fail-closed inputs and honest statistical units."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from coldguard_ml.feature_registry import load_registry
 from coldguard_ml.xgb_benchmark import load_benchmark_config
 
 ML_ROOT = Path(__file__).resolve().parents[1]
-W11 = ML_ROOT / "reports" / "W11"
+W11 = ML_ROOT / "tests" / "fixtures" / "xgboost-benchmark"
 REGISTRY = ML_ROOT / "feature-registry-v1.yaml"
 CONFIG = ML_ROOT / "xgb-v1-config.yaml"
 

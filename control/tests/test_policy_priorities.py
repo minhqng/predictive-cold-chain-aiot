@@ -1,4 +1,4 @@
-"""W03 priority assertions: CRITICAL_PROTECTION > PREEMPTIVE, FAULT > optimization."""
+"""priority assertions: CRITICAL_PROTECTION > PREEMPTIVE, FAULT > optimization."""
 
 from __future__ import annotations
 

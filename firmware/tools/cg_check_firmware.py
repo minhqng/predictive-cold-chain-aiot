@@ -1,4 +1,4 @@
-"""Static contract checks for the ColdGuard W02 firmware (Member A).
+"""Static contract checks for the ColdGuard W02 firmware (device).
 
 The team machine has no ESP-IDF installation and no C compiler, so the
 firmware cannot be compiled here (the documented build path is the
@@ -7,7 +7,7 @@ the invariants that *can* be checked from the sources, and refuses to
 certify anything it cannot see:
 
 1. ROM map parity - the ROM bytes in ``firmware/main/coldguard_config.h``
-   must equal ``evidence/A/W02/sensor-rom-map.yaml``, and every ROM must
+   must equal ``firmware/tools/fixtures/sensor-rom-map.yaml``, and every ROM must
    carry a valid Dallas CRC8 (a transcription typo is caught here).
 2. Identity by ROM, never by bus order - the read path must use MATCH_ROM
    on frozen ROMs; no role may be assigned from a loop index.
@@ -54,7 +54,7 @@ import cg_gpio_map  # noqa: E402  (local module, path set above)
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIRMWARE_MAIN = REPO_ROOT / "firmware" / "main"
-ROM_MAP_YAML = REPO_ROOT / "evidence" / "A" / "W02" / "sensor-rom-map.yaml"
+ROM_MAP_YAML = REPO_ROOT / "firmware" / "tools" / "fixtures" / "sensor-rom-map.yaml"
 
 ROLE_TO_MACRO = {"T1": "CG_ROM_T1_BYTES", "T2": "CG_ROM_T2_BYTES",
                  "T3": "CG_ROM_T3_BYTES", "SPARE": "CG_ROM_SPARE_BYTES"}
@@ -230,7 +230,7 @@ def run_checks() -> Checker:
         checker.check(fw is not None, f"firmware defines a ROM for {role}")
         checker.check(
             fw is not None and record is not None and fw == record,
-            f"{role} ROM matches evidence/A/W02/sensor-rom-map.yaml ({record} vs {fw})",
+            f"{role} ROM matches firmware/tools/fixtures/sensor-rom-map.yaml ({record} vs {fw})",
         )
         if fw is not None:
             raw = bytes.fromhex(fw)

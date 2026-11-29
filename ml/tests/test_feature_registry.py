@@ -1,4 +1,4 @@
-"""W10 feature registry freeze and validation tests (B-W10-01)."""
+"""feature registry freeze and validation tests (B-W10-01)."""
 
 from __future__ import annotations
 

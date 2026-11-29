@@ -1,4 +1,4 @@
-"""W05 physical-quality input contract tests (05D D-W05-01/02/03/04).
+"""physical-quality input contract tests (05D D-W05-01/02/03/04).
 
 These tests prove that the quality assessment layer:
 * never treats UNKNOWN as healthy (Doc 01 section 19.4);

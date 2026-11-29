@@ -1,4 +1,4 @@
-"""Deterministic physical-response verification policy (Member D, W09).
+"""Deterministic physical-response verification policy (control, W09).
 
 The tracker implements the Doc 02 sections 35-36 policy:
 

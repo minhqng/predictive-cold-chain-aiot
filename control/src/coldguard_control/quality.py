@@ -1,4 +1,4 @@
-"""Physical-quality input contract (Member D, W05).
+"""Physical-quality input contract (control, W05).
 
 The policy layer consumes *quality + freshness*, never a bare number
 (Doc 01 section 19; Doc 02 sections 40.1 and 67). This module separates three

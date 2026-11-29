@@ -33,7 +33,7 @@ from coldguard_control.types import (
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-W06_DEMO = ROOT / "evidence" / "A" / "W06" / "demo-command-capture.log"
+W06_DEMO = ROOT / "firmware" / "tools" / "fixtures" / "demo-command-capture.log"
 
 # --- path 1: A -> C, real gateway over a committed capture ------------------
 

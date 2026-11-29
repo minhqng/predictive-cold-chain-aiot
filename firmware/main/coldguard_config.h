@@ -26,7 +26,7 @@
  *     physically commissioned; firmware must not assume a polarity).
  *   - docs/01 section 11.8 (actuator must be OFF at reset/boot).
  *
- * ROM map matches evidence/A/W02/sensor-rom-map.yaml byte for byte. Any
+ * ROM map matches firmware/tools/fixtures/sensor-rom-map.yaml byte for byte. Any
  * change here must be accompanied by the same change in that record.
  */
 #pragma once
@@ -40,7 +40,7 @@
 /* docs/01 2855-2876 makes calibration_id the identity of a calibration bundle
  * (DS18B20 cross-check, BME check, PZEM reference check, date, environment,
  * procedure). Member A has recorded none of those as an evidence-grade bundle:
- * evidence/A/W02/sensor-rom-map.yaml carries `calibration_id: null`, and the
+ * firmware/tools/fixtures/sensor-rom-map.yaml carries `calibration_id: null`, and the
  * PZEM reference check is W15 work. So the field is emitted as UNRECORDED - a
  * status token in the same family as NOT_ASSIGNED - rather than inventing a
  * `CG-CAL-...` value. The host converter must map UNRECORDED to null: the
@@ -253,7 +253,7 @@
 #define CG_ONEWIRE_PIN CG_PIN_DS18B20_DATA
 
 /* ------------------------------------------------------------------ */
-/* Frozen ROM -> role map (W02), see evidence/A/W02/sensor-rom-map.yaml */
+/* Frozen ROM -> role map (W02), see firmware/tools/fixtures/sensor-rom-map.yaml */
 /* Every entry is the 8-byte ROM in wire order: family, 6 serial, CRC8. */
 /* ------------------------------------------------------------------ */
 

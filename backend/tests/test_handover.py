@@ -93,5 +93,5 @@ def test_handover_index_points_to_existing_local_contract_owners():
     for link in links:
         destination = (document.parent / link.split("#", 1)[0]).resolve()
         assert destination.is_relative_to(root.resolve()) and destination.exists(), link
-    operations = (root / "README.md").read_text().split("## Member C operations", 1)[1].split("## Historical foundation", 1)[0]
-    assert "(backend/HANDOVER.md)" in operations
+    assert "(docs/runtime-operation.md)" in (root / "README.md").read_text(encoding="utf-8")
+    assert "(../backend/HANDOVER.md)" in (root / "docs/runtime-operation.md").read_text(encoding="utf-8")

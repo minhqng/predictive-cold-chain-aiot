@@ -1,4 +1,4 @@
-"""W04 source-aware analytical intake (B-W04-01 and B-W04-05).
+"""source-aware analytical intake (B-W04-01 and B-W04-05).
 
 Three concepts stay separate, by construction:
 

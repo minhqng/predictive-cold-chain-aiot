@@ -1,4 +1,4 @@
-"""Pure ColdGuard policy and safety gate (Member D, W03).
+"""Pure ColdGuard policy and safety gate (control, W03).
 
 Authority and decision order come from Doc 00 section 2.7 / Doc 02 section 22
 and the Doc 05D section 7 safety-gate concept:

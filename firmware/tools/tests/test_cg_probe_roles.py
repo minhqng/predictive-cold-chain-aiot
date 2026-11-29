@@ -27,10 +27,10 @@ import cg_probe_roles as roles  # noqa: E402
 import cg_thermal_repeatability as rep  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
-H8_CAPTURE = REPO / "evidence" / "A" / "W04" / "tec-cooling-response-600s.csv"
+H8_CAPTURE = REPO / "firmware" / "tools" / "fixtures" / "tec-cooling-response-600s.csv"
 #: A committed host log with four probes and a valid reading on every row, used to
 #: measure the air-only spread against the historical hot-side-spanning one.
-W02_SERIAL_LOG = REPO / "evidence" / "A" / "W02" / "espidf-run" / "serial-reboot-original.log"
+W02_SERIAL_LOG = REPO / "firmware" / "tools" / "fixtures" / "serial-reboot-original.log"
 
 
 class FrozenMapTests(unittest.TestCase):

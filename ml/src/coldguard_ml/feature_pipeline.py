@@ -1,4 +1,4 @@
-"""W10 past-only feature pipeline (B-W10-02 / B-W10-03).
+"""past-only feature pipeline (B-W10-02 / B-W10-03).
 
 Every feature is computed from information observed at or before the anchor
 ``t``. Rolling lookbacks use actual event time, never sample counts or arrival

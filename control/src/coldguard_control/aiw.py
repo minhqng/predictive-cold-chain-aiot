@@ -1,4 +1,4 @@
-"""Candidate actionable-intervention-window calculation (Member D, W13).
+"""Candidate actionable-intervention-window calculation (control, W13).
 
 The calculation joins B warning timing, A physical response and C system
 latency only when every input has explicit provenance and qualified status.

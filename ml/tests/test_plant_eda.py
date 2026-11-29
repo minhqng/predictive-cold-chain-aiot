@@ -77,10 +77,10 @@ from coldguard_ml.plant_eda import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ML_ROOT = REPO_ROOT / "ml"
-REAL_A_EXPORT = REPO_ROOT / "evidence/A/W09/exports/CG-S1-H8C-600S.json"
-REAL_A_INDEX = REPO_ROOT / "evidence/A/W09/s1-run-index.json"
-A_W07_DIR = REPO_ROOT / "evidence/A/W07"
-CLI = ML_ROOT / "scripts" / "plant-eda-W07.py"
+REAL_A_EXPORT = REPO_ROOT / "ml/tests/fixtures/CG-S1-H8C-600S.json"
+REAL_A_INDEX = REPO_ROOT / "ml/tests/fixtures/s1-run-index.json"
+A_W07_DIR = REPO_ROOT / "ml" / "tests" / "fixtures"
+CLI = ML_ROOT / "scripts" / "analyze-plant-response.py"
 
 SENSORS = (
     SensorRole(
@@ -1356,7 +1356,7 @@ def test_conflict_diagnostics_reach_report_and_manifest(real_result):
         result,
         code_sha256="2" * 64,
         repository_revision="test-revision",
-        generation_command="python scripts/plant-eda-W07.py --test",
+        generation_command="python scripts/analyze-plant-response.py --test",
     )
     assert "Duplicate-view conflicts (fail closed)" in report
     assert REASON_DUPLICATE_VIEW_CONFLICT in report
@@ -1365,7 +1365,7 @@ def test_conflict_diagnostics_reach_report_and_manifest(real_result):
             result,
             code_sha256="2" * 64,
             repository_revision="test-revision",
-            generation_command="python scripts/plant-eda-W07.py --test",
+            generation_command="python scripts/analyze-plant-response.py --test",
             artifact_sha256={},
         )
     )
@@ -1451,14 +1451,14 @@ def test_report_csv_and_manifest_agree(real_result):
         real_result,
         code_sha256="1" * 64,
         repository_revision="test-revision",
-        generation_command="python scripts/plant-eda-W07.py --test",
+        generation_command="python scripts/analyze-plant-response.py --test",
     )
     csv_text = repeatability_csv(real_result.repeatability)
     manifest_text = build_manifest(
         real_result,
         code_sha256="1" * 64,
         repository_revision="test-revision",
-        generation_command="python scripts/plant-eda-W07.py --test",
+        generation_command="python scripts/analyze-plant-response.py --test",
         artifact_sha256={"repeatability-summary.csv": "abc"},
     )
     manifest = json.loads(manifest_text)
@@ -1524,7 +1524,7 @@ def test_cli_invalid_configuration_is_exit_1():
 
 
 def test_cli_refused_source_is_exit_2():
-    result = _run_cli(["--source", str(A_W07_DIR / "README.md")])
+    result = _run_cli(["--source", str(REPO_ROOT / "ml" / "tests" / "fixtures" / "non-dataset-source.md")])
     assert result.returncode == 2
     assert "SOURCE REFUSED" in result.stderr
 

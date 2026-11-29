@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# ColdGuard Python product checks: backend, control policy and ML packages.
+#
+# Provider-dependent suites (PostgreSQL/TimescaleDB, Mosquitto, real serial)
+# skip themselves honestly when the disposable providers are absent; the
+# collected-test floor assertions keep an empty or misconfigured run from
+# being reported as a pass.
+name: python product checks (backend, control, ml)
+
+on:
+  push:
+    branches:
+      - main
+      - "integration/**"
+    paths:
+      - "backend/**"
+      - "control/**"
+      - "ml/**"
+      - ".github/workflows/python-checks.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend + control tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install packages
+        run: |
+          python -m pip install --quiet --upgrade pip
+          pip install --quiet -e "./backend[test,gateway,inference]" -e "./control[test]"
+      - name: Collected-test floor (backend)
+        run: |
+          cd backend
+          python -m pytest --collect-only -q > "$RUNNER_TEMP/collect.txt" 2>&1
+          tail -n 3 "$RUNNER_TEMP/collect.txt"
+          COUNT=$(tail -n 1 "$RUNNER_TEMP/collect.txt" | grep -oE '^[0-9]+' || true)
+          echo "backend collected: ${COUNT}"
+          test -n "${COUNT}" && test "${COUNT}" -ge 100
+      - name: Backend tests (providers absent skip honestly)
+        run: |
+          cd backend
+          python -m pytest -q
+      - name: Collected-test floor (control)
+        run: |
+          cd control
+          python -m pytest --collect-only -q > "$RUNNER_TEMP/collect.txt" 2>&1
+          tail -n 3 "$RUNNER_TEMP/collect.txt"
+          COUNT=$(tail -n 1 "$RUNNER_TEMP/collect.txt" | grep -oE '^[0-9]+' || true)
+          echo "control collected: ${COUNT}"
+          test -n "${COUNT}" && test "${COUNT}" -ge 40
+      - name: Control policy tests
+        run: |
+          cd control
+          python -m pytest -q
+
+  ml:
+    name: ml model and research contract tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install packages
+        run: |
+          python -m pip install --quiet --upgrade pip
+          pip install --quiet -e "./ml[test]" "xgboost-cpu>=3.1,<4" "pyyaml>=6.0" pytest
+      - name: Collected-test floor (ml)
+        run: |
+          cd ml
+          python -m pytest --collect-only -q > "$RUNNER_TEMP/collect.txt" 2>&1
+          tail -n 3 "$RUNNER_TEMP/collect.txt"
+          COUNT=$(tail -n 1 "$RUNNER_TEMP/collect.txt" | grep -oE '^[0-9]+' || true)
+          echo "ml collected: ${COUNT}"
+          test -n "${COUNT}" && test "${COUNT}" -ge 40
+      - name: ML tests
+        run: |
+          cd ml
+          python -m pytest -q
+      - name: Pinned research replay (frozen contracts, needs full history)
+        run: |
+          cd ml
+          python scripts/replay_research_evidence.py --test --out "$RUNNER_TEMP/replay-out"

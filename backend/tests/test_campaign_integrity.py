@@ -1,4 +1,4 @@
-"""W19 campaign invariants against real disposable PostgreSQL and Mosquitto."""
+"""campaign invariants against real disposable PostgreSQL and Mosquitto."""
 
 import copy
 import hashlib

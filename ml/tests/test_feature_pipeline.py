@@ -1,4 +1,4 @@
-"""W10 pipeline, split, label-pilot, artifact and CLI tests (B-W10-04/05)."""
+"""pipeline, split, label-pilot, artifact and CLI tests (B-W10-04/05)."""
 
 from __future__ import annotations
 
@@ -61,9 +61,9 @@ from coldguard_ml.windows import WindowConfig, generate_windows
 
 ML_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ML_ROOT.parent
-EVIDENCE = REPO_ROOT / "evidence" / "A" / "W09" / "exports" / "CG-S1-H8C-600S.json"
-W08 = ML_ROOT / "reports" / "W08" / "gate-b-manifest-W08.json"
-SCRIPT = ML_ROOT / "scripts" / "feature-pipeline-W10.py"
+EVIDENCE = REPO_ROOT / "ml" / "tests" / "fixtures" / "CG-S1-H8C-600S.json"
+W08 = ML_ROOT / "tests" / "fixtures" / "gate-b-manifest-W08.json"
+SCRIPT = ML_ROOT / "scripts" / "build-features.py"
 REGISTRY = load_registry()
 
 
@@ -534,7 +534,7 @@ def _probe_capture_copy(tmp_path: Path) -> Path:
     capture = exports / "different-capture.json"
     capture.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
     shutil.copy2(
-        EVIDENCE.with_name("CG-S1-H8C-600S.row-validity.csv"),
+        EVIDENCE.parent / "exports" / "CG-S1-H8C-600S.row-validity.csv",
         exports / "CG-S1-H8C-600S.row-validity.csv",
     )
     return capture

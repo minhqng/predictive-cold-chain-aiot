@@ -13,7 +13,7 @@ reviewed normalized ``telemetry`` table (revision 0003, C-W03-03/04)
 are part of the expected schema, alongside the revision 0004 Twin tables.
 The W01 "no domain tables" assertion is
 superseded by that reviewed revision; the W01→W02 upgrade path itself
-is proven in ``test_migration_w02.py``.
+is proven in ``test_migration_raw_ingest.py``.
 
 Defects detected: a baseline revision that cannot apply from empty, a
 drifted expected head, or unreviewed tables outside the migration

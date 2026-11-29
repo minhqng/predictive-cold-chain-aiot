@@ -1,4 +1,4 @@
-"""Tests for synthetic report/demo evidence validator (Member D W14-W24).
+"""Tests for synthetic report/demo evidence validator (control W14-W24).
 
 Verifies SYNTHETIC_DEMO_ONLY constraints:
 - Never claims physical execution, live evidence, gate signoff, or final acceptance
@@ -14,15 +14,15 @@ import pytest
 
 from coldguard_control.report_demo import (
     ReportDemoAuthority,
-    WeekCoverageStatus,
-    WeeklySyntheticEntry,
+    DeliveryCoverageStatus,
+    SyntheticDeliveryEntry,
     SyntheticReportFixture,
-    WeekCoverageAssessment,
+    DeliveryCoverageAssessment,
     SyntheticReportSummary,
     REQUIRED_WEEKS,
-    validate_weekly_entry,
+    validate_delivery_entry,
     validate_synthetic_fixture,
-    assess_week_coverage,
+    assess_delivery_coverage,
     assess_synthetic_report,
     build_default_synthetic_fixture,
     build_synthetic_fixture_from_json,
@@ -57,12 +57,12 @@ class TestRequiredWeeks:
         assert REQUIRED_WEEKS == frozenset(range(14, 25))
 
 
-class TestWeeklySyntheticEntry:
-    """Test WeeklySyntheticEntry dataclass."""
+class TestSyntheticDeliveryEntry:
+    """Test SyntheticDeliveryEntry dataclass."""
     
     def test_valid_entry(self):
         """Valid synthetic entry for W14."""
-        entry = WeeklySyntheticEntry(
+        entry = SyntheticDeliveryEntry(
             week=14,
             implementation_complete=True,
             host_validation_passed=True,
@@ -79,7 +79,7 @@ class TestWeeklySyntheticEntry:
     
     def test_entry_without_notes(self):
         """Entry without notes is valid."""
-        entry = WeeklySyntheticEntry(
+        entry = SyntheticDeliveryEntry(
             week=20,
             implementation_complete=True,
             host_validation_passed=True,
@@ -92,7 +92,7 @@ class TestWeeklySyntheticEntry:
     def test_week_must_be_in_range(self):
         """Week must be between 14 and 24."""
         with pytest.raises(ValueError, match="week must be between 14 and 24"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=13,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -102,7 +102,7 @@ class TestWeeklySyntheticEntry:
             )
         
         with pytest.raises(ValueError, match="week must be between 14 and 24"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=25,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -114,7 +114,7 @@ class TestWeeklySyntheticEntry:
     def test_live_validation_must_be_false(self):
         """SYNTHETIC_DEMO_ONLY: live_validation_complete must be False."""
         with pytest.raises(ValueError, match="SYNTHETIC_DEMO_ONLY.*live_validation_complete must be False"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=18,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -126,7 +126,7 @@ class TestWeeklySyntheticEntry:
     def test_final_acceptance_must_be_false(self):
         """SYNTHETIC_DEMO_ONLY: final_acceptance must be False."""
         with pytest.raises(ValueError, match="SYNTHETIC_DEMO_ONLY.*final_acceptance must be False"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=22,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -138,7 +138,7 @@ class TestWeeklySyntheticEntry:
     def test_notes_cannot_claim_physical(self):
         """Notes cannot claim physical or live execution."""
         with pytest.raises(ValueError, match="SYNTHETIC_DEMO_ONLY.*notes cannot claim physical"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=16,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -151,7 +151,7 @@ class TestWeeklySyntheticEntry:
     def test_notes_cannot_claim_signoff(self):
         """Notes cannot claim signoff or acceptance."""
         with pytest.raises(ValueError, match="SYNTHETIC_DEMO_ONLY.*notes cannot claim signoff"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=19,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -164,7 +164,7 @@ class TestWeeklySyntheticEntry:
     def test_implementation_complete_must_be_bool(self):
         """implementation_complete must be strict boolean."""
         with pytest.raises(TypeError, match="implementation_complete must be a strict boolean"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=17,
                 implementation_complete="yes",
                 host_validation_passed=True,
@@ -176,7 +176,7 @@ class TestWeeklySyntheticEntry:
     def test_week_must_be_int(self):
         """Week must be integer."""
         with pytest.raises(TypeError, match="week must be an integer"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week="14",
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -186,7 +186,7 @@ class TestWeeklySyntheticEntry:
             )
 
         with pytest.raises(TypeError, match="week must be an integer"):
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=True,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -202,7 +202,7 @@ class TestSyntheticReportFixture:
     def test_valid_fixture(self):
         """Valid synthetic fixture."""
         entries = (
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=14,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -222,7 +222,7 @@ class TestSyntheticReportFixture:
     def test_description_cannot_claim_physical(self):
         """Description cannot claim physical or live execution."""
         entries = (
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=14,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -249,11 +249,11 @@ class TestSyntheticReportFixture:
 
 
 class TestValidateWeeklyEntry:
-    """Test validate_weekly_entry function."""
+    """Test validate_delivery_entry function."""
     
     def test_valid_entry(self):
         """Valid entry passes validation."""
-        entry = WeeklySyntheticEntry(
+        entry = SyntheticDeliveryEntry(
             week=15,
             implementation_complete=True,
             host_validation_passed=True,
@@ -261,13 +261,13 @@ class TestValidateWeeklyEntry:
             final_acceptance=False,
             authority=ReportDemoAuthority.SYNTHETIC_DEMO,
         )
-        result = validate_weekly_entry(entry)
+        result = validate_delivery_entry(entry)
         assert result is entry
     
     def test_invalid_type(self):
         """Invalid type raises TypeError."""
-        with pytest.raises(TypeError, match="entry must be a WeeklySyntheticEntry"):
-            validate_weekly_entry("invalid")
+        with pytest.raises(TypeError, match="entry must be a SyntheticDeliveryEntry"):
+            validate_delivery_entry("invalid")
 
 
 class TestValidateSyntheticFixture:
@@ -286,12 +286,12 @@ class TestValidateSyntheticFixture:
 
 
 class TestAssessWeekCoverage:
-    """Test assess_week_coverage function."""
+    """Test assess_delivery_coverage function."""
     
     def test_complete_coverage(self):
         """All 11 weeks W14-W24 present."""
         entries = tuple(
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=week,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -301,7 +301,7 @@ class TestAssessWeekCoverage:
             )
             for week in range(14, 25)
         )
-        result = assess_week_coverage(entries)
+        result = assess_delivery_coverage(entries)
         assert result.all_weeks_present is True
         assert result.no_duplicates is True
         assert result.valid is True
@@ -311,7 +311,7 @@ class TestAssessWeekCoverage:
     def test_missing_weeks(self):
         """Missing weeks detected."""
         entries = (
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=14,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -319,7 +319,7 @@ class TestAssessWeekCoverage:
                 final_acceptance=False,
                 authority=ReportDemoAuthority.SYNTHETIC_DEMO,
             ),
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=16,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -328,7 +328,7 @@ class TestAssessWeekCoverage:
                 authority=ReportDemoAuthority.SYNTHETIC_DEMO,
             ),
         )
-        result = assess_week_coverage(entries)
+        result = assess_delivery_coverage(entries)
         assert result.all_weeks_present is False
         assert 15 in result.missing_weeks
         assert 17 in result.missing_weeks
@@ -338,7 +338,7 @@ class TestAssessWeekCoverage:
     def test_duplicate_weeks(self):
         """Duplicate weeks detected."""
         entries = (
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=14,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -346,7 +346,7 @@ class TestAssessWeekCoverage:
                 final_acceptance=False,
                 authority=ReportDemoAuthority.SYNTHETIC_DEMO,
             ),
-            WeeklySyntheticEntry(
+            SyntheticDeliveryEntry(
                 week=14,
                 implementation_complete=True,
                 host_validation_passed=True,
@@ -355,7 +355,7 @@ class TestAssessWeekCoverage:
                 authority=ReportDemoAuthority.SYNTHETIC_DEMO,
             ),
         )
-        result = assess_week_coverage(entries)
+        result = assess_delivery_coverage(entries)
         assert result.no_duplicates is False
         assert 14 in result.duplicate_weeks
         assert result.valid is False
@@ -364,7 +364,7 @@ class TestAssessWeekCoverage:
     def test_invalid_input_type(self):
         """Invalid input type raises TypeError."""
         with pytest.raises(TypeError, match="entries must be a Sequence"):
-            assess_week_coverage("invalid")
+            assess_delivery_coverage("invalid")
 
 
 class TestAssessSyntheticReport:
@@ -508,7 +508,7 @@ class TestSyntheticDemoOnlyConstraints:
     
     def test_no_live_validation_in_fixture(self):
         """Fixture cannot contain live validation claims."""
-        entry = WeeklySyntheticEntry(
+        entry = SyntheticDeliveryEntry(
             week=14,
             implementation_complete=True,
             host_validation_passed=True,
@@ -527,7 +527,7 @@ class TestSyntheticDemoOnlyConstraints:
     
     def test_no_final_acceptance_in_fixture(self):
         """Fixture cannot contain final acceptance claims."""
-        entry = WeeklySyntheticEntry(
+        entry = SyntheticDeliveryEntry(
             week=14,
             implementation_complete=True,
             host_validation_passed=True,
@@ -576,33 +576,33 @@ class TestControlTests:
     def test_control_all_weeks_present(self):
         """Control: All W14-W24 weeks present."""
         fixture = build_default_synthetic_fixture()
-        coverage = assess_week_coverage(fixture.entries)
+        coverage = assess_delivery_coverage(fixture.entries)
         assert coverage.all_weeks_present is True
         assert coverage.missing_weeks == ()
     
     def test_control_no_duplicates(self):
         """Control: No duplicate weeks."""
         fixture = build_default_synthetic_fixture()
-        coverage = assess_week_coverage(fixture.entries)
+        coverage = assess_delivery_coverage(fixture.entries)
         assert coverage.no_duplicates is True
         assert coverage.duplicate_weeks == ()
     
     def test_control_all_synthetic_authority(self):
         """Control: All entries have synthetic authority."""
         fixture = build_default_synthetic_fixture()
-        coverage = assess_week_coverage(fixture.entries)
+        coverage = assess_delivery_coverage(fixture.entries)
         assert coverage.all_synthetic_authority is True
     
     def test_control_no_live_claims(self):
         """Control: No live validation claims."""
         fixture = build_default_synthetic_fixture()
-        coverage = assess_week_coverage(fixture.entries)
+        coverage = assess_delivery_coverage(fixture.entries)
         assert coverage.no_live_claims is True
     
     def test_control_no_physical_claims(self):
         """Control: No final acceptance claims."""
         fixture = build_default_synthetic_fixture()
-        coverage = assess_week_coverage(fixture.entries)
+        coverage = assess_delivery_coverage(fixture.entries)
         assert coverage.no_physical_claims is True
     
     def test_control_full_validation_pass(self):

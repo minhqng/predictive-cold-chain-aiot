@@ -1,4 +1,4 @@
-"""ColdGuard backend package (Member C).
+"""ColdGuard backend package .
 
 W01 foundation: FastAPI application entry point (`main`), deterministic
 runtime configuration (`config`), telemetry/command wire-contract models

@@ -12,10 +12,13 @@ import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from pathlib import Path
+from queue import Queue
+from uuid import uuid4
 
 import paho.mqtt.client as mqtt
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event, text
 
 from coldguard_backend import command_store as cs
 from coldguard_backend import command_service as svc
@@ -27,7 +30,10 @@ from coldguard_backend.command_publisher import (
     PublishResult,
     command_topic,
 )
-from coldguard_backend.twin_store import device_twin
+from coldguard_backend.ingest import ingest_message
+from coldguard_backend.normalized_store import telemetry
+from coldguard_backend.raw_store import telemetry_raw
+from coldguard_backend.twin_store import TwinVersionConflict, device_twin, update_derived
 from tests.command_testkit import (
     ack_bytes,
     ack_topic,
@@ -37,6 +43,7 @@ from tests.command_testkit import (
     utcnow,
 )
 from tests.mqtt_testkit import (
+    command_password,
     has_test_db,
     has_test_mqtt,
     make_test_config,
@@ -73,6 +80,161 @@ def _twin(engine, device_id="coldguard-001"):
 
 
 # --- Desired-Twin integration (C-W06-05), database only --------------------
+
+
+def _ingest_reported(target, device_id, seq):
+    fixture = Path(__file__).resolve().parents[1] / "fixtures" / "telemetry_v0.json"
+    payload = json.loads(fixture.read_text(encoding="utf-8"))
+    del payload["synthetic"], payload["note"]
+    payload.update(device_id=device_id, seq=seq)
+    outcome = ingest_message(
+        target, topic=f"coldguard/{device_id}/telemetry", payload=json.dumps(payload).encode()
+    )
+    assert outcome["normalized"]["outcome"] == "inserted"
+    return outcome
+
+
+def test_command_intent_serializes_with_reported_projection(db_engine):
+    device_id = f"intent-reported-{uuid4().hex}"
+    command = make_command(f"cmd-{uuid4().hex}", device_id)
+    engine = create_engine(
+        db_engine.url,
+        connect_args={"connect_timeout": 5, "options": "-c statement_timeout=25000 -c lock_timeout=18000"},
+    )
+    version_read = Queue()
+    reporter_ready = Queue()
+    release = threading.Event()
+
+    def pause_after_version_read(conn, cursor, statement, parameters, context, executemany):
+        # Pause only the intent's version selection. Lock evidence comes from PostgreSQL.
+        if statement.startswith("SELECT device_twin.twin_version"):
+            version_read.put(conn.connection.driver_connection.info.backend_pid)
+            assert release.wait(15), "intent was not released after version selection"
+
+    def report():
+        with engine.begin() as conn:
+            reporter_ready.put(conn.connection.driver_connection.info.backend_pid)
+            return _ingest_reported(conn, device_id, 2)
+
+    try:
+        _ingest_reported(engine, device_id, 1)
+        with engine.begin() as conn:
+            update_derived(conn, device_id, {"risk": 0.2})
+        before = _twin(engine, device_id)
+        event.listen(engine, "after_cursor_execute", pause_after_version_read)
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                intent = pool.submit(svc.create_command_intent, engine, command)
+                try:
+                    intent_pid = version_read.get(timeout=5)
+                    reported = pool.submit(report)
+                    reporter_pid = reporter_ready.get(timeout=5)
+                    assert reporter_pid != intent_pid
+                    with engine.connect() as observer:
+                        def reporter_waits_for_intent():
+                            return observer.scalar(
+                                text("SELECT :intent = ANY(pg_blocking_pids(:reporter))"),
+                                {"intent": intent_pid, "reporter": reporter_pid},
+                            )
+
+                        blocked = False
+
+                        def reached_boundary():
+                            nonlocal blocked
+                            blocked = reporter_waits_for_intent()
+                            return blocked or reported.done()
+
+                        assert wait_for(reached_boundary, timeout_s=5, interval_s=0.05)
+                        if not blocked:
+                            # The writer committed while the command still held its old version.
+                            sample = reported.result(timeout=5)
+                            raced = _twin(engine, device_id)
+                            assert raced["twin_version"] == before["twin_version"] + 1
+                            assert raced["reported_state"]["telemetry_id"] == sample["normalized"]["id"]
+                            assert raced["desired_state"] == before["desired_state"]
+                        else:
+                            assert _twin(engine, device_id) == before
+                            with engine.connect() as conn:
+                                assert cs.get_command(conn, command.command_id) is None
+                finally:
+                    release.set()
+                if not blocked:
+                    with pytest.raises(TwinVersionConflict, match="did not match"):
+                        intent.result(timeout=10)
+                    with engine.connect() as conn:
+                        assert cs.get_command(conn, command.command_id) is None
+                        assert conn.scalar(cs.command_transitions.select().where(
+                            cs.command_transitions.c.command_id == command.command_id
+                        )) is None
+                    assert _twin(engine, device_id) == raced
+                    pytest.fail("Reported projection committed before desired CAS; intent rolled back")
+                created = intent.result(timeout=10)
+                sample = reported.result(timeout=10)
+        finally:
+            event.remove(engine, "after_cursor_execute", pause_after_version_read)
+
+        after = _twin(engine, device_id)
+        assert created["outcome"] == "created"
+        assert created["desired_twin_version"] == before["twin_version"] + 1
+        assert after["twin_version"] == before["twin_version"] + 2
+        assert after["desired_state"] == svc.desired_state_for(command)
+        assert after["reported_state"]["telemetry_id"] == sample["normalized"]["id"]
+        assert after["reported_state"]["raw_id"] == sample["raw_id"]
+        assert after["last_seq"] == 2
+        assert after["derived_state"] == before["derived_state"]
+        with engine.connect() as conn:
+            persisted = cs.get_command(conn, command.command_id)
+            assert persisted["desired_twin_version"] == created["desired_twin_version"]
+            assert persisted["status"] == cs.VALIDATED
+        assert svc.create_command_intent(engine, command)["outcome"] == "exists"
+        assert _twin(engine, device_id) == after
+    finally:
+        try:
+            cleanup_commands(engine, device_id)
+            with engine.begin() as conn:
+                conn.execute(telemetry.delete().where(telemetry.c.device_id == device_id))
+                conn.execute(telemetry_raw.delete().where(telemetry_raw.c.device_id == device_id))
+        finally:
+            engine.dispose()
+
+
+def test_stale_expected_twin_version_rolls_back_command(db_engine):
+    device_id = f"intent-stale-{uuid4().hex}"
+    try:
+        svc.create_command_intent(db_engine, make_command(f"cmd-{uuid4().hex}", device_id))
+        before = _twin(db_engine, device_id)
+        stale = make_command(
+            f"cmd-{uuid4().hex}", device_id, expected_twin_version=before["twin_version"] - 1
+        )
+        with pytest.raises(TwinVersionConflict, match="command expected a different Twin version"):
+            svc.create_command_intent(db_engine, stale)
+        assert _twin(db_engine, device_id) == before
+        with db_engine.connect() as conn:
+            assert cs.get_command(conn, stale.command_id) is None
+            assert conn.scalar(cs.command_transitions.select().where(
+                cs.command_transitions.c.command_id == stale.command_id
+            )) is None
+    finally:
+        cleanup_commands(db_engine, device_id)
+
+
+def test_command_expired_at_creation_does_not_replace_desired(db_engine):
+    device_id = f"intent-expired-{uuid4().hex}"
+    now = utcnow()
+    try:
+        current = make_command(f"cmd-{uuid4().hex}", device_id, created_at=now)
+        svc.create_command_intent(db_engine, current, now=now)
+        before = _twin(db_engine, device_id)
+        expired = make_command(
+            f"cmd-{uuid4().hex}", device_id, created_at=now - timedelta(seconds=60), ttl_s=30
+        )
+        result = svc.create_command_intent(db_engine, expired, now=now)
+        assert result["command"]["status"] == cs.EXPIRED
+        assert result["desired_twin_version"] is None
+        assert _twin(db_engine, device_id) == before
+        assert svc.active_desired_intent(db_engine, device_id, now=now)["command_id"] == current.command_id
+    finally:
+        cleanup_commands(db_engine, device_id)
 
 
 def test_desired_linked_reported_and_derived_untouched(db_engine):
@@ -360,7 +522,7 @@ def test_wrong_device_ack_cannot_transition(db_engine):
 def test_legal_fresh_command_end_to_end(db_engine):
     cleanup_commands(db_engine)
     params = mqtt_params()
-    publisher_client = _connect("backend-command", "backend_cmd_dev_only", "w06-e2e-pub")
+    publisher_client = _connect("backend-command", command_password(), "w06-e2e-pub")
     device_client = _connect(params["device_user"], params["device_password"], "w06-e2e-dev")
     consumer = AckConsumer.from_config(
         make_test_config(mqtt_user=params["backend_user"], mqtt_password=params["backend_password"])
@@ -426,7 +588,7 @@ def test_simulated_broker_outage_then_recovery(db_engine):
     """Software-simulated outage: first publish uncertain, retry after recovery."""
     cleanup_commands(db_engine)
     params = mqtt_params()
-    publisher_client = _connect("backend-command", "backend_cmd_dev_only", "w06-outage-pub")
+    publisher_client = _connect("backend-command", command_password(), "w06-outage-pub")
     try:
         svc.create_command_intent(db_engine, make_command("cmd-outage"))
         real = PahoCommandTransport(publisher_client)
@@ -455,7 +617,7 @@ def test_simulated_broker_outage_then_recovery(db_engine):
 def test_backend_restart_preserves_durable_command_state(db_engine):
     cleanup_commands(db_engine)
     params = mqtt_params()
-    publisher_client = _connect("backend-command", "backend_cmd_dev_only", "w06-restart-pub")
+    publisher_client = _connect("backend-command", command_password(), "w06-restart-pub")
     try:
         svc.create_command_intent(db_engine, make_command("cmd-restart"))
         CommandPublisher(db_engine, PahoCommandTransport(publisher_client)).publish("cmd-restart")

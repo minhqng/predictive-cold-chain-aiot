@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""W04 deterministic schema/eligibility checker CLI (B-W04-01 / B-W04-05).
+"""deterministic schema/eligibility checker CLI (B-W04-01 / B-W04-05).
 
 Usage::
 

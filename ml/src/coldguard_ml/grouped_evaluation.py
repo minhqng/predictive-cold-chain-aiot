@@ -1,4 +1,4 @@
-"""W11 grouped development evaluation (B-W11-01 / B-W11-03).
+"""grouped development evaluation (B-W11-01 / B-W11-03).
 
 The scientific unit is the A-validated physical run, never a telemetry row or
 a rolling window. A pair's arms form one effective group. Folds are built

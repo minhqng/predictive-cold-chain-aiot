@@ -23,8 +23,8 @@ from coldguard_backend.ack_translation import (
 )
 
 FIXTURES = json.loads(
-    (pathlib.Path(__file__).resolve().parents[2]
-     / "evidence" / "A" / "W06" / "ack-fixture.json").read_text(encoding="utf-8")
+    (pathlib.Path(__file__).resolve().parents[1]
+     / "fixtures" / "device-command-acks.json").read_text(encoding="utf-8")
 )["fixtures"]
 
 

@@ -1,4 +1,4 @@
-"""ColdGuard W02 serial capture tool (Member A).
+"""ColdGuard W02 serial capture tool (device).
 
 Writes an unmodified Serial Monitor capture to a log file with a small
 host-side metadata header, so the raw record carries when it was taken,

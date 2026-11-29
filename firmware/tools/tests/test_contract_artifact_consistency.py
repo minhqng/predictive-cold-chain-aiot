@@ -14,16 +14,16 @@ import unittest
 
 HANDOFF = (
     pathlib.Path(__file__).resolve().parents[3]
-    / "evidence" / "A" / "HANDOFF"
+    / "backend" / "fixtures"
 )
 
 
 def _json() -> dict:
-    return json.loads((HANDOFF / "member-a-bcd-contract.json").read_text(encoding="utf-8"))
+    return json.loads((HANDOFF / "firmware-command-contract.json").read_text(encoding="utf-8"))
 
 
 def _md() -> str:
-    return (HANDOFF / "member-a-bcd-contract-verdict.md").read_text(encoding="utf-8")
+    return (HANDOFF / "firmware-command-contract-verdict.md").read_text(encoding="utf-8")
 
 
 class ContractArtifactConsistency(unittest.TestCase):

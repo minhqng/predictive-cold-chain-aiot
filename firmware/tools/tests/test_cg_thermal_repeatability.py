@@ -19,7 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import cg_thermal_repeatability as rep  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
-H8_CAPTURE = REPO / "evidence" / "A" / "W04" / "tec-cooling-response-600s.csv"
+H8_CAPTURE = REPO / "firmware" / "tools" / "fixtures" / "tec-cooling-response-600s.csv"
 
 BASE_COLUMNS = {
     "device_ms": "0", "pwm_applied_permille": "0", "current_a": "0.0",
@@ -389,14 +389,14 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_an_in_repo_capture_is_published_repository_relative(self) -> None:
         self.assertEqual(rep.capture_id(H8_CAPTURE),
-                         "evidence/A/W04/tec-cooling-response-600s.csv")
+                         "firmware/tools/fixtures/tec-cooling-response-600s.csv")
         self.assertNotIn(":", rep.capture_id(H8_CAPTURE))
 
     def test_analyze_reports_the_id_not_the_checkout_path(self) -> None:
         report = rep.analyze([H8_CAPTURE], "tmean_airroles_v0", 3)
         for run in report["runs"]:
             self.assertEqual(run["capture"],
-                             "evidence/A/W04/tec-cooling-response-600s.csv")
+                             "firmware/tools/fixtures/tec-cooling-response-600s.csv")
 
     def test_the_published_id_resolves_back_without_the_working_directory(self) -> None:
         """Reading a capture must not depend on where the next tool was invoked."""

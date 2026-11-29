@@ -1,4 +1,4 @@
-"""W09 reusable event-level evaluator (B-W09-04).
+"""reusable event-level evaluator (B-W09-04).
 
 The evaluator turns a baseline replay into typed events, warning episodes and
 event-level metrics. It is deliberately independent of the model layer: W11

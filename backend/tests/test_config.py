@@ -42,8 +42,24 @@ def test_invalid_port_rejected():
 
 
 def test_database_url_uses_psycopg_dialect():
-    config = ColdGuardConfig.load(env={})
-    assert config.database_url.startswith("postgresql+psycopg://")
+    config = ColdGuardConfig.load(env={"POSTGRES_PASSWORD": "fixture@:/#%"})
+    from sqlalchemy.engine import make_url
+    url = make_url(config.database_url)
+    assert url.drivername == "postgresql+psycopg"
+    assert url.password == "fixture@:/#%"
+
+
+def test_no_default_database_secret():
+    with pytest.raises(ValueError, match="DATABASE_URL or POSTGRES_PASSWORD"):
+        _ = ColdGuardConfig.load(env={}).database_url
+
+
+def test_explicit_database_url_is_used_by_consumers_and_hidden():
+    dsn = "postgresql+psycopg://fixture:explicit@127.0.0.1/disposable"
+    config = ColdGuardConfig.load(env={"DATABASE_URL": dsn, "POSTGRES_PASSWORD": "fallback"})
+    assert config.database_url == dsn
+    assert "explicit@" not in repr(config)
+    assert "fallback" not in repr(config)
 
 
 def test_safe_summary_redacts_password():
