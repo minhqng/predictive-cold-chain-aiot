@@ -12,9 +12,10 @@ Canonical authority:
   validation, idempotency, freshness, ACK, lifecycle, unknown outcome,
   physical verification), §7 (QoS/retain), §64 (ACK example).
 - `docs/05C-member-c-iot-backend-digital-twin.md` §43 (C-W06-01…06), §16
-  (reported/desired/derived separation).
-- `evidence/A/W06/handoff-w06.md` and `evidence/A/W06/ack-fixture.json`
-  (device verdict vocabulary and interpretability fields).
+  (reported/desired/derived separation) — archived with the development
+  dossiers; read it at the pinned revision `15026bb`.
+- `backend/fixtures/device-command-acks.json` (relocated from the archived
+  W06 dossier; device verdict vocabulary and interpretability fields).
 
 ## Topics and transport
 

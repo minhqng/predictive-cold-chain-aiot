@@ -44,7 +44,7 @@ contain earlier channel assumptions.
   discrepancy between the dataset manifest and trainer. Evidence-owner
   approval is open. Field accuracy, comparative control benefit and production
   eligibility require separate evidence.
-- [W15 synthetic risk artifact and manifest](../ml/reports/W15/model/) and
+- [W15 synthetic risk artifact and manifest](../ml/models/synthetic-risk-research/) and
   [historical experiment report](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/ml/reports/W15/A3-report.md).
   W15 uses a separate schema and objective from Temp60. It produces a risk
   score for synthetic software experiments and has no real calibration
@@ -162,3 +162,30 @@ records earlier source reconciliation and contributor provenance.
 
 Obtain owner approval for Temp60 and for the supervised active mode and
 TEC1000 operating envelope before enabling supervised active operation.
+
+## Evidence policy and historical access
+
+The product tree carries only what the product and its tests need: runtime
+assets, functional fixtures, the frozen model namespaces with their exact
+training sources, the research contract snapshots and this verification
+record. Development dossiers, weekly/member evidence, campaign records,
+pre-integration reports and raw execution logs were archived out of the
+repository.
+
+Every removed historical artifact is recoverable in two ways:
+
+* the immutable revision `15026bb72f870a9fe0d5e5e9086cffdaf86d8786` in this
+  repository's history (`git show 15026bb:<path>`); and
+* the byte-verified external archive recorded in the delivery evidence.
+
+Historical verification runs against the pinned sources through two replay
+mechanisms: `ml/scripts/replay_research_evidence.py` (frozen research
+package) and `firmware/tools/replay_dossier_validation.py` (archived
+hardware dossiers). Normal product installation and runtime never reads the
+archive.
+
+The fifteen Temp60 training sources are retained byte-identical under
+[training-sources](../ml/models/temperature-forecast-60s-demo/training-sources/)
+with their original frozen dataset names: those names are the identities
+recorded in the model manifest's `source_hashes`, so renaming them would
+break the frozen provenance binding.

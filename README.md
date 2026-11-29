@@ -26,3 +26,39 @@ Telemetry and acknowledgments flow from firmware through the gateway to the back
 - [Gateway command and session contract](backend/integration/gateway_downlink.py)
 
 The submitted prototype was demonstrated on hardware. The consolidated runtime and firmware have software and build evidence. Physical revalidation remains open because the submitted hardware is unavailable. The Temp60 artifact and supervised TEC1000 operating envelope require owner approval before active product use.
+
+## Verify the software
+
+Host checks (firmware tools suite, five static contract layers, pinned dossier
+replay) run without hardware:
+
+```bash
+py firmware/tools/run_all_checks.py
+py ci/hygiene_guard.py            # full-tree repository hygiene gate
+```
+
+Backend, control and ML suites run per package:
+
+```bash
+pip install -e "./backend[test,gateway,inference]" -e "./control[test]" -e "./ml[test]" "xgboost-cpu"
+cd backend && python -m pytest -q    # control: cd control && python -m pytest -q
+cd ../ml && python -m pytest -q       # frozen research replay: python scripts/replay_research_evidence.py
+```
+
+Provider-dependent suites (PostgreSQL/TimescaleDB, Mosquitto, serial) skip
+themselves honestly when the disposable providers are absent. CI runs the
+ESP-IDF container build, the host checks, the hygiene gate and the three
+Python suites on every change.
+
+## Models and evidence
+
+- [Temp60](ml/models/temperature-forecast-60s-demo/) — experimental +60 s
+  temperature-delta regressor (`EXPERIMENTAL_DEMO_ONLY`), with its feature
+  schema, provenance and the fifteen frozen training sources under
+  `training-sources/`.
+- [Synthetic risk research model](ml/models/synthetic-risk-research/) — the
+  28-feature synthetic risk artifact, kept separate from Temp60.
+- Historical development dossiers and weekly evidence were archived out of
+  the product tree; every citation resolves at the immutable revision
+  `15026bb` or through the two pinned replay mechanisms documented in
+  [product verification](docs/product-verification.md).
