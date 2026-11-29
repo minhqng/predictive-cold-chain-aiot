@@ -94,7 +94,7 @@ monitor-only mode, and can skip the full `setup` credential check. A gateway
 start completes after the gateway publishes a fresh authenticated session.
 The launcher checks the child processes throughout startup and tears down
 partial startup on failure. The runtime stores state and logs under the checkout's
-`runtime/leader/` directory. Stop the runtime before stopping PostgreSQL
+`runtime/controller/` directory. Stop the runtime before stopping PostgreSQL
 and Mosquitto.
 
 The gateway binds USB VID/PID and serial number or location before and after
@@ -143,7 +143,7 @@ uv run --no-sync python -m integration.launch_runtime start --mode SUPERVISED_AC
 ```
 
 After `status` shows a fresh authenticated session, the supervisor provisions
-`runtime/leader/supervisor-grant.json` at the repository root. The
+`runtime/controller/supervisor-grant.json` at the repository root. The
 [grant validator](../backend/integration/supervised_ai_controller.py) requires
 schema `coldguard.leader.supervisor_grant.v1`, source
 `OPERATOR_SUPERVISOR_GRANT`, the session's `device_id` and `boot_id`, profile

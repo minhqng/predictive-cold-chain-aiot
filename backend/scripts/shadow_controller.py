@@ -42,7 +42,7 @@ HYSTERESIS_C = float(os.environ.get("CG_POLICY_HYSTERESIS_C", "2.0"))
 SETPOINT_MIN_C = 5.0
 SETPOINT_MAX_C = 40.0
 EVENTS = Path(os.environ.get("CG_EVENTS_FILE",
-                             str(REPO_ROOT / "runtime/leader/door-events.jsonl")))
+                             str(REPO_ROOT / "runtime" / "controller" / "door-events.jsonl")))
 
 POLICY_CFG = PolicyConfig(
     policy_version="leader-door-demo-policy-1",
