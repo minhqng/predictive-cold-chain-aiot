@@ -1,7 +1,7 @@
 """Leader-owned tests for the live inference bridge (fail-closed contracts).
 
 Sensor-frame fixtures reuse Member A's committed capture line
-(evidence/A/HANDOFF/member-a-bcd-contract.json) so producer parsing stays
+(backend/fixtures/firmware-command-contract.json) so producer parsing stays
 bound to the delivered device schema. No member file is modified.
 """
 
@@ -27,7 +27,7 @@ from coldguard_backend.inference import InferenceUnavailable  # noqa: E402
 import integration.live_inference as inference_module  # noqa: E402
 
 
-CONTRACT = WORKTREE / "evidence" / "A" / "HANDOFF" / "member-a-bcd-contract.json"
+CONTRACT = WORKTREE / "backend" / "fixtures" / "firmware-command-contract.json"
 
 
 def committed_frame() -> str:
@@ -252,14 +252,14 @@ def test_environment_missing_when_degraded():
 
 def test_canonical_schema_binds_to_delivered_manifest():
     manifest = json.loads(
-        (WORKTREE / "ml" / "reports" / "W15" / "model" / "model-manifest-W15.json")
+        (WORKTREE / "ml" / "models" / "synthetic-risk-research" / "model-manifest.json")
         .read_text(encoding="utf-8")
     )
     _path, sha, _fv = canonical_feature_schema()
     assert sha == manifest["feature_schema_hash"]
 
 
-def test_real_w15_artifact_scores_mechanically():
+def test_real_synthetic_model_artifact_scores_mechanically():
     """Artifact mechanism check, NOT real-data inference: a complete legal
     numeric vector yields one finite risk in [0,1] from the frozen ubj."""
     model = load_w15_model("coldguard-w15-synthetic-xgb-candidate-v1")
@@ -356,7 +356,7 @@ def _selected_model_dir(
     tmp_path: Path, names: list[str], *, schema_sha: str | None = None,
     **manifest_extra,
 ) -> Path:
-    source = WORKTREE / "ml" / "reports" / "W15" / "model" / "model.ubj"
+    source = WORKTREE / "ml" / "models" / "synthetic-risk-research" / "model.ubj"
     artifact = tmp_path / "model.ubj"
     artifact.write_bytes(source.read_bytes())
     schema = tmp_path / "feature-schema.json"

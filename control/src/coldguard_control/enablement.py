@@ -1,4 +1,4 @@
-"""Pure fail-closed physical enablement gate for Controller B (Member D, W18).
+"""Pure fail-closed physical enablement gate for Controller B (control, W18).
 
 This module implements the W18 preconditions and controlled enablement gate
 before any physical predictive actuation may be reviewed or enabled.

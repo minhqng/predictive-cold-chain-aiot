@@ -3,7 +3,7 @@
 Member C publishes the Doc 02 section 28.1 JSON envelope (``Command``); the
 Member A device consumes a flat space-separated ``key=value`` record over the
 unit-explicit names in ``firmware/main/cg_command.c`` (W06 handoff section 6.2
-item 2; evidence/A/HANDOFF/member-a-bcd-contract.json ``command_surface``).
+item 2; backend/fixtures/firmware-command-contract.json ``command_surface``).
 That translation is the serial gateway's responsibility and was an open
 contract item with no implementation in any member PR. This module supplies the
 bounded W06/W13 prerequisite so the existing producer and consumer can be

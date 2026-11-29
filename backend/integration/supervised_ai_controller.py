@@ -23,7 +23,7 @@ from typing import Callable
 from uuid import uuid4
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_REPORT_DIR = REPO_ROOT / "runtime" / "leader" / "ai-controller"
+DEFAULT_REPORT_DIR = REPO_ROOT / "runtime" / "controller" / "ai-controller"
 STATUS_FILE_NAME = "ai-controller-status.json"
 
 SETPOINT_C = 22.0
@@ -334,9 +334,9 @@ class ShadowAIRunner:
         self.report_dir = Path(report_dir or os.environ.get(
             "CG_AI_REPORT_DIR", str(DEFAULT_REPORT_DIR)))
         self.setpoint_file = Path(setpoint_file or os.environ.get(
-            "CG_SETPOINT_FILE", str(REPO_ROOT / "runtime" / "leader" / "setpoint-desired.json")))
+            "CG_SETPOINT_FILE", str(REPO_ROOT / "runtime" / "controller" / "setpoint-desired.json")))
         self.arm_intent_file = Path(arm_intent_file or os.environ.get(
-            "CG_ARM_INTENT_FILE", str(REPO_ROOT / "runtime" / "leader" / "arm-intent.json")))
+            "CG_ARM_INTENT_FILE", str(REPO_ROOT / "runtime" / "controller" / "arm-intent.json")))
         self.expected_boot_id = expected_boot_id
         self.state = AIState()
 

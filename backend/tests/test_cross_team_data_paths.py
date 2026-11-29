@@ -66,12 +66,12 @@ from coldguard_control.types import (  # noqa: E402
 )
 
 W10_RUN_CSV = (
-    ROOT_PATH / "evidence" / "A" / "SOURCES" / "20261107" / "datasets"
-    / "datasets" / "W10-02-normalized.csv"
+    ROOT_PATH / "ml" / "models" / "temperature-forecast-60s-demo"
+    / "training-sources" / "W10-02-normalized.csv"
 )
-W13_SIDECAR = ROOT_PATH / "evidence" / "A" / "W13" / "door-critical-input-20261109.json"
+W13_SIDECAR = ROOT_PATH / "backend" / "fixtures" / "door-critical-input.json"
 S1_600S = (
-    ROOT_PATH / "evidence" / "A" / "W09" / "exports" / "CG-S1-H8C-600S.json"
+    ROOT_PATH / "ml" / "tests" / "fixtures" / "CG-S1-H8C-600S.json"
 )
 
 

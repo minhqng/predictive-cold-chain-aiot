@@ -15,7 +15,7 @@ from scripts.serial_gateway import translate
 from tests.command_testkit import utcnow
 from tests.mqtt_testkit import has_test_mqtt, make_test_config, mqtt_params, wait_for
 from tests.test_command_publisher import _connect
-from tests.test_migration_w05 import FIRMWARE_TELEMETRY_FIXTURE
+from tests.test_migration_storage_baseline import FIRMWARE_TELEMETRY_FIXTURE
 from tests.test_twin import _history, _payload, _twin
 
 

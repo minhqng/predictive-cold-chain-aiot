@@ -1,4 +1,4 @@
-"""W15 security readiness assessment tests."""
+"""security readiness assessment tests."""
 import pytest
 
 from coldguard_control.security import (

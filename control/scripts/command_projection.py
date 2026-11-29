@@ -1,4 +1,4 @@
-"""Strict projection of Member C's v0 wire command into D's pure validator.
+"""Strict projection of the backend's v0 wire command into the control validator.
 
 This only prepares an input for ``validate_command``. Authentication, MQTT
 delivery, device parsing and actuation remain separate integration gates.

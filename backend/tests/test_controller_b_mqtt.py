@@ -40,7 +40,7 @@ from tests.command_testkit import ack_bytes, cleanup_commands, make_ack, make_co
 from tests.mqtt_testkit import has_test_db, has_test_mqtt, make_test_config, mqtt_params, wait_for
 from tests.test_command_publisher import _connect, publisher_client  # noqa: F401
 from tests.test_controller_b import SOFTWARE_MODEL, _dispatcher
-from tests.test_migration_w05 import _cleanup_device
+from tests.test_migration_storage_baseline import _cleanup_device
 from tests.test_predictions import _draft
 from tests.test_twin import _payload
 

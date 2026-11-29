@@ -1,4 +1,4 @@
-"""W12 Gate G3 evidence matrix and decision (B-W12-05).
+"""Gate G3 evidence matrix and decision (B-W12-05).
 
 Software GREEN cannot buy a physical/data RED. Every row is tied to an
 authoritative committed source or is explicitly NOT_VERIFIED.
@@ -165,20 +165,20 @@ def build_gate_g3_readiness(
     software_status: str = "GREEN",
 ) -> GateReadinessReport:
     root = Path(repo_root)
-    a_census = _load_json(root, "evidence/A/W24/acceptance-census.json")
-    a_dry_run = _load_json(root, "evidence/A/W18/controller-B-dry-run-index.json")
-    a_checklist = _load_json(root, "evidence/A/W18/pre-run-safety-checklist.json")
-    a_freeze = _load_json(root, "evidence/A/W16/final-freeze-evidence-schema.json")
+    a_census = _load_json(root, "ml/tests/fixtures/acceptance-census.json")
+    a_dry_run = _load_json(root, "ml/tests/fixtures/controller-B-dry-run-index.json")
+    a_checklist = _load_json(root, "ml/tests/fixtures/pre-run-safety-checklist.json")
+    a_freeze = _load_json(root, "ml/tests/fixtures/final-freeze-evidence-schema.json")
     physical = w08_manifest.get("physical_gate", {})
     predictive = w08_manifest.get("predictive_gate", {})
     split_gate = w08_manifest.get("split_gate", {})
     real_a = w10_manifest.get("real_a", {})
     real_w11 = w11_manifest.get("real_development", {})
     a_paths = [
-        "evidence/A/W24/acceptance-census.json",
-        "evidence/A/W18/controller-B-dry-run-index.json",
-        "evidence/A/W18/pre-run-safety-checklist.json",
-        "evidence/A/W16/final-freeze-evidence-schema.json",
+        "ml/tests/fixtures/acceptance-census.json",
+        "ml/tests/fixtures/controller-B-dry-run-index.json",
+        "ml/tests/fixtures/pre-run-safety-checklist.json",
+        "ml/tests/fixtures/final-freeze-evidence-schema.json",
     ]
     a_sources = {
         relative: _path_record(root, relative) for relative in a_paths
@@ -214,7 +214,7 @@ def build_gate_g3_readiness(
         )
     physical_source = w10_manifest.get("real_a", {}).get("source_sha256")
     if physical_source:
-        source_file = root / "evidence/A/W09/exports/CG-S1-H8C-600S.json"
+        source_file = root / "ml/tests/fixtures/CG-S1-H8C-600S.json"
         if not source_file.exists():
             raise GateReadinessError(
                 "the physical source referenced by W10 is not committed"
@@ -270,9 +270,9 @@ def build_gate_g3_readiness(
                 "pre-run-safety-checklist.json; reports/W08/gate-b-manifest-W08.json"
             ),
             source_hash_revision=(
-                f"A_W24={a_sources['evidence/A/W24/acceptance-census.json']['sha256']}; "
+                f"A_W24={a_sources['ml/tests/fixtures/acceptance-census.json']['sha256']}; "
                 f"A_W18_CHECKLIST="
-                f"{a_sources['evidence/A/W18/pre-run-safety-checklist.json']['sha256']}; "
+                f"{a_sources['ml/tests/fixtures/pre-run-safety-checklist.json']['sha256']}; "
                 f"W08={w08_path['sha256']}"
             ),
             observed_result=(

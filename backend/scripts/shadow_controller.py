@@ -1,4 +1,4 @@
-"""Observe device telemetry and record Member D door-aware shadow decisions."""
+"""Observe device telemetry and record door-aware shadow decisions."""
 from __future__ import annotations
 
 import json
@@ -37,7 +37,7 @@ UPPER_ON_C = float(os.environ.get("CG_POLICY_UPPER_ON_C", "24.0"))
 LOWER_OFF_C = float(os.environ.get("CG_POLICY_LOWER_OFF_C", "22.0"))
 THERMAL_MAX_AGE_S = float(os.environ.get("CG_POLICY_THERMAL_MAX_AGE_S", "15.0"))
 SETPOINT_FILE = Path(os.environ.get("CG_SETPOINT_FILE",
-                                    str(REPO_ROOT / "runtime" / "leader" / "setpoint-desired.json")))
+                                    str(REPO_ROOT / "runtime" / "controller" / "setpoint-desired.json")))
 HYSTERESIS_C = float(os.environ.get("CG_POLICY_HYSTERESIS_C", "2.0"))
 SETPOINT_MIN_C = 5.0
 SETPOINT_MAX_C = 40.0

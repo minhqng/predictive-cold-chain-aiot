@@ -155,7 +155,7 @@ def test_destructive_fixture_refuses_same_database_through_localhost_alias(monke
     monkeypatch.setenv("COLDGUARD_TEST_LEGACY_MIGRATION_DB_URL", "postgresql+psycopg://fixture@127.0.0.1:5432/fixture_only")
     calls = []
     fake_patch = SimpleNamespace(setenv=lambda *args: calls.append(args))
-    request = SimpleNamespace(node=SimpleNamespace(path=Path("test_migration_w02.py"), originalname="test_upgrade_from_empty_reaches_head_with_expected_schema"))
+    request = SimpleNamespace(node=SimpleNamespace(path=Path("test_migration_raw_ingest.py"), originalname="test_upgrade_from_empty_reaches_head_with_expected_schema"))
     with pytest.raises(ValueError, match="separate direct loopback"):
         isolate_destructive_legacy_migrations.__wrapped__(request, fake_patch)
     assert calls == []
@@ -167,7 +167,7 @@ def test_destructive_fixture_allows_distinct_canonical_databases_and_ignores_oth
     monkeypatch.setenv("COLDGUARD_TEST_LEGACY_MIGRATION_DB_URL", "postgresql+psycopg://fixture@127.0.0.1:5432/migration_only")
     calls = []
     patch = SimpleNamespace(setenv=lambda *args: calls.append(args))
-    node = SimpleNamespace(path=Path("test_migration_w02.py"), originalname="test_upgrade_from_empty_reaches_head_with_expected_schema")
+    node = SimpleNamespace(path=Path("test_migration_raw_ingest.py"), originalname="test_upgrade_from_empty_reaches_head_with_expected_schema")
     isolate_destructive_legacy_migrations.__wrapped__(SimpleNamespace(node=node), patch)
     assert calls == [("COLDGUARD_TEST_DATABASE_URL", os.environ["COLDGUARD_TEST_LEGACY_MIGRATION_DB_URL"])]
     calls.clear()

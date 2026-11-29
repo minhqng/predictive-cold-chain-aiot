@@ -1,4 +1,4 @@
-"""W08 Gate B dataset readiness (B-W08-01 … B-W08-04).
+"""Gate B dataset readiness (B-W08-01 … B-W08-04).
 
 The module validates one physical candidate run and aggregates transparent
 ``GREEN`` / ``YELLOW`` / ``RED`` decisions. It reuses W04 intake/admission,

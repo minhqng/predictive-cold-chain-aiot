@@ -1,4 +1,4 @@
-"""W12 operational synthesis of W11 event metrics (B-W12-02).
+"""operational synthesis of W11 event metrics (B-W12-02).
 
 The W09 episode matcher is reused; this module only translates its already
 episode-level outputs into operational units. Warning samples never become

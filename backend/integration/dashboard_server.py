@@ -71,7 +71,7 @@ DEFAULT_DEMO_MODEL_DIR = REPO_ROOT / "ml/models/temperature-forecast-60s-demo"
 DEMO_MODEL_DIR = os.environ.get("COLDGUARD_DEMO_MODEL_DIR", str(DEFAULT_DEMO_MODEL_DIR))
 DEMO_MODEL_VERSION: str | None = os.environ.get("COLDGUARD_DEMO_MODEL_VERSION")
 AI_STATUS_FILE = Path(os.environ.get(
-    "CG_AI_STATUS_FILE", str(REPO_ROOT / "runtime" / "leader" / "ai-controller" / "ai-controller-status.json")))
+    "CG_AI_STATUS_FILE", str(REPO_ROOT / "runtime" / "controller" / "ai-controller" / "ai-controller-status.json")))
 AI_STATUS_MAX_AGE_S = 10.0
 # Operator authorization for the desired-setpoint write path. Provisioned at
 # runtime via the environment, never hardcoded; unset => the write path fails
@@ -80,11 +80,11 @@ OPERATOR_TOKEN = os.environ.get("CG_OPERATOR_TOKEN", "")
 ARM_OPERATOR_TOKEN = os.environ.get("CG_ARM_OPERATOR_TOKEN", "")
 CLEAR_OPERATOR_TOKEN = os.environ.get("CG_CLEAR_OPERATOR_TOKEN", "")
 SETPOINT_FILE = Path(os.environ.get(
-    "CG_SETPOINT_FILE", str(REPO_ROOT / "runtime" / "leader" / "setpoint-desired.json")))
+    "CG_SETPOINT_FILE", str(REPO_ROOT / "runtime" / "controller" / "setpoint-desired.json")))
 ARM_INTENT_FILE = Path(os.environ.get(
-    "CG_ARM_INTENT_FILE", str(REPO_ROOT / "runtime" / "leader" / "arm-intent.json")))
+    "CG_ARM_INTENT_FILE", str(REPO_ROOT / "runtime" / "controller" / "arm-intent.json")))
 CLEAR_STATE_DIR = Path(os.environ.get(
-    "CG_CLEAR_STATE_DIR", str(REPO_ROOT / "runtime" / "leader" / "fault-clear")))
+    "CG_CLEAR_STATE_DIR", str(REPO_ROOT / "runtime" / "controller" / "fault-clear")))
 SETPOINT_MIN_C = 5.0
 SETPOINT_MAX_C = 40.0
 CONTROL_BODY_MAX_BYTES = 4096
@@ -512,7 +512,7 @@ def start_subscriber():
     return client
 
 
-STATE_PATH = REPO_ROOT / "runtime" / "leader"
+STATE_PATH = REPO_ROOT / "runtime" / "controller"
 DOOR_EVENTS_FILE = Path(os.environ.get("CG_EVENTS_FILE", STATE_PATH / "door-events.jsonl"))
 SHADOW_MAX_AGE_S = 10.0
 

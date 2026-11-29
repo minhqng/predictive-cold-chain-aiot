@@ -1,4 +1,4 @@
-"""Device/actuator safety input contract (Member D, W04).
+"""Device/actuator safety input contract (control, W04).
 
 This module validates the *state the device reports about its own output
 stage* before a decision may energize the TEC. It is intentionally pure: it

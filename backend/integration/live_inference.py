@@ -34,7 +34,7 @@ from coldguard_backend.inference import (  # noqa: E402
 )
 
 REGISTRY_PATH = REPO_ROOT / "ml" / "feature-registry-v1.yaml"
-LEGACY_MODEL_DIR = REPO_ROOT / "ml" / "reports" / "W15" / "model"
+LEGACY_MODEL_DIR = REPO_ROOT / "ml" / "models" / "synthetic-risk-research"
 TEMPERATURE_FORECAST_DEMO_DIR = REPO_ROOT / "ml/models/temperature-forecast-60s-demo"
 # Backwards-compatible name used by earlier callers/tests.
 MODEL_DIR = LEGACY_MODEL_DIR

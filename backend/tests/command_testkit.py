@@ -1,4 +1,4 @@
-"""Shared helpers for Member C W06 command-path tests (C-W06-06).
+"""Shared helpers for the backend command-path tests (C-W06-06).
 
 Provider tests use a disposable PostgreSQL database (COLDGUARD_TEST_DATABASE_URL)
 and, where marked, a disposable Mosquitto broker (COLDGUARD_TEST_MQTT_HOST).

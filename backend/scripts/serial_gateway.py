@@ -1,4 +1,4 @@
-"""Read Member A telemetry and publish the clockless Member C wire envelope."""
+"""Read device telemetry and publish the clockless ingest wire envelope."""
 
 from __future__ import annotations
 

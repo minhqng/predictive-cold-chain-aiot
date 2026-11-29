@@ -1,4 +1,4 @@
-"""W11 XGBoost benchmark, imbalance, artifact and admission tests."""
+"""XGBoost benchmark, imbalance, artifact and admission tests."""
 
 from __future__ import annotations
 
@@ -38,10 +38,10 @@ ML_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ML_ROOT.parent
 CONFIG_PATH = ML_ROOT / "xgb-v1-config.yaml"
 REGISTRY_PATH = ML_ROOT / "feature-registry-v1.yaml"
-W08 = ML_ROOT / "reports" / "W08" / "gate-b-manifest-W08.json"
-W10 = ML_ROOT / "reports" / "W10" / "feature-manifest-W10.json"
-EVIDENCE = REPO_ROOT / "evidence" / "A" / "W09" / "exports" / "CG-S1-H8C-600S.json"
-SCRIPT = ML_ROOT / "scripts" / "xgb-benchmark-W11.py"
+W08 = ML_ROOT / "tests" / "fixtures" / "gate-b-manifest-W08.json"
+W10 = ML_ROOT / "tests" / "fixtures" / "feature-manifest-W10.json"
+EVIDENCE = REPO_ROOT / "ml" / "tests" / "fixtures" / "CG-S1-H8C-600S.json"
+SCRIPT = ML_ROOT / "scripts" / "benchmark-xgboost.py"
 
 
 @pytest.fixture(scope="module")

@@ -1,4 +1,4 @@
-"""Deterministic Controller A runtime and replay (Member D, W07).
+"""Deterministic Controller A runtime and replay (control, W07).
 
 Controller A is the reactive threshold/hysteresis baseline and the local
 fallback foundation (Doc 00 section 7.1, Doc 02 section 25, 05D section 4).

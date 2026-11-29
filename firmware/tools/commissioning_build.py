@@ -31,7 +31,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE_SRC = REPO_ROOT / "firmware"
 SUPERVISED_FIRMWARE_SRC = (
-    REPO_ROOT / "firmware" / "commissioning" / "staging-ai-final-20261113" / "staging"
+    REPO_ROOT / "firmware" / "commissioning" / "supervised-demo" / "staging"
 )
 CONFIG_REL = Path("main") / "coldguard_config.h"
 CONSOLIDATED_SENSOR_FILES = (

@@ -1,4 +1,4 @@
-"""W18 safety regressions on disposable PostgreSQL; all inputs are generated.
+"""safety regressions on disposable PostgreSQL; all inputs are generated.
 
 Some attack fixtures intentionally use live-shaped/PHYSICAL-labelled envelopes
 to test the software trust boundary. They are NOT physical acceptance evidence.

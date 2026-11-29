@@ -1,4 +1,4 @@
-"""W03 failure taxonomy coverage (Doc 01 section 28 -> disposition)."""
+"""failure taxonomy coverage (Doc 01 section 28 -> disposition)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""W03 command decision matrix (05D D-W03-02) and check ordering."""
+"""command decision matrix (05D D-W03-02) and check ordering."""
 
 from __future__ import annotations
 

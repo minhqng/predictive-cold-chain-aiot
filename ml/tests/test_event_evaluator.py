@@ -1,4 +1,4 @@
-"""W09 event-level evaluator adversarial tests (task §14 items 23-36)."""
+"""event-level evaluator adversarial tests (task §14 items 23-36)."""
 
 from __future__ import annotations
 

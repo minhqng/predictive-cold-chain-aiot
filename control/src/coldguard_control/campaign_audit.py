@@ -1,4 +1,4 @@
-"""Pure campaign audit module for Member D (W20).
+"""Pure campaign audit module for control (W20).
 
 Implements Doc 05D section 52 (Week 20, final paired A/B campaign wave 2)
 as a pure decision layer:

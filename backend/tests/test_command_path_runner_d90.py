@@ -1,4 +1,4 @@
-"""Member D#90 alignment for the command-path runner (Phase 4, F2).
+"""control#90 alignment for the command-path runner (Phase 4, F2).
 
 The locally available D#90 source (`origin/feat/d-w13-aiw-readiness`,
 extracted read-only into a disposable pytest temp dir — nothing inside the

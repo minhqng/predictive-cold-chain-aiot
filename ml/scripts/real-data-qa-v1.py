@@ -2121,7 +2121,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--out",
-        default="reports/W05",
+        default="reports/data-qa",
         help="output directory for report, CSV, plots and manifest",
     )
     parser.add_argument(

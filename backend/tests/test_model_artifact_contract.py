@@ -17,7 +17,7 @@ from integration.live_inference import (  # noqa: E402
 )
 
 TEMP60 = WORKTREE / "ml/models/temperature-forecast-60s-demo"
-W15 = WORKTREE / "ml/reports/W15/model"
+W15 = WORKTREE / "ml/models/synthetic-risk-research"
 EXPECTED = {
     "model.ubj": "229374b60aab4c82d7cea075b33d0a24cf69c55c362d98ceffbf23de547b8232",
     "feature-schema.json": "3640b958e13678dfb09cf33758db9c6bccc8bee6b3a670cff6d2ca5b87a6760e",

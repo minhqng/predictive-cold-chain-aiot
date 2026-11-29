@@ -1,4 +1,4 @@
-"""W22 frozen-source package gates; all fixtures are SOFTWARE_SIMULATION."""
+"""frozen-source package gates; all fixtures are SOFTWARE_SIMULATION."""
 
 import json
 from collections import Counter

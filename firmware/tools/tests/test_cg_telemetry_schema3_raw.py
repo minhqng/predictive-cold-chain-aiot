@@ -41,7 +41,7 @@ def _with_raw_overrides(frame: str, **overrides: str) -> str:
 
 DEMO_CAPTURE = (
     pathlib.Path(__file__).resolve().parents[3]
-    / "evidence" / "A" / "W06" / "demo-command-capture.log"
+    / "firmware" / "tools" / "fixtures" / "demo-command-capture.log"
 )
 
 

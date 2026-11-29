@@ -69,9 +69,9 @@ import coldguard_ml.data_readiness as w08
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ML_ROOT = REPO_ROOT / "ml"
-REAL_A_EXPORT = REPO_ROOT / "evidence/A/W09/exports/CG-S1-H8C-600S.json"
-REAL_A_INDEX = REPO_ROOT / "evidence/A/W09/s1-run-index.json"
-CLI = ML_ROOT / "scripts" / "gate-b-readiness-W08.py"
+REAL_A_EXPORT = REPO_ROOT / "ml/tests/fixtures/CG-S1-H8C-600S.json"
+REAL_A_INDEX = REPO_ROOT / "ml/tests/fixtures/s1-run-index.json"
+CLI = ML_ROOT / "scripts" / "audit-gate-b-readiness.py"
 
 S1_KEY = "S1_NORMAL_BASELINE"
 S2_KEY = "S2_DOOR_DISTURBANCE"
@@ -1909,7 +1909,7 @@ def test_cli_malformed_index_is_refused_exit_2(tmp_path):
 
 def test_cli_refused_source_is_exit_2(tmp_path):
     result = _run_cli(
-        ["--source", str(REPO_ROOT / "evidence/A/W07/README.md"), "--out", str(tmp_path)]
+        ["--source", str(REPO_ROOT / "ml/tests/fixtures/non-dataset-source.md"), "--out", str(tmp_path)]
     )
     assert result.returncode == 2
     assert "SOURCE REFUSED" in result.stderr
@@ -1931,7 +1931,7 @@ def test_cli_real_source_exits_0_with_red_gate_and_writes_artifacts(tmp_path):
     assert result.returncode == 0, result.stderr
     output = tmp_path / "w08"
     assert {
-        "gate-b-readiness-W08.md",
+        "audit-gate-b-readiness.md",
         "run-validation-W08.csv",
         "completeness-policy-W08.md",
         "development-split-plan-W08.md",

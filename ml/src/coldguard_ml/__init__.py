@@ -1,4 +1,4 @@
-"""ColdGuard ML package (Member B).
+"""ColdGuard ML package (research).
 
 The W01 contracts (``ml/data-dictionary-v0.md``, ``ml/leakage-risk-register.md``,
 ``ml/artifact-convention.md``, ``ml/claim-data-matrix.md``) define what is

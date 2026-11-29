@@ -1,4 +1,4 @@
-"""Synthetic report/demo evidence validator for Member D W14-W24.
+"""Synthetic report/demo evidence validator for control W14-W24.
 
 Pure decision module for synthetic demonstration evidence only.
 Implements week coverage validation, synthetic authority enforcement,
@@ -41,7 +41,7 @@ class ReportDemoAuthority(str, Enum):
     HOST_SIMULATION = "HOST_SIMULATION"
 
 
-class WeekCoverageStatus(str, Enum):
+class DeliveryCoverageStatus(str, Enum):
     """Status of week coverage in synthetic report."""
     
     IMPLEMENTATION_COMPLETE = "IMPLEMENTATION_COMPLETE"
@@ -51,7 +51,7 @@ class WeekCoverageStatus(str, Enum):
 
 
 @dataclass(frozen=True, slots=True)
-class WeeklySyntheticEntry:
+class SyntheticDeliveryEntry:
     """One week of synthetic report/demo evidence.
     
     Attributes:
@@ -120,7 +120,7 @@ class SyntheticReportFixture:
         description: Synthetic report description
     """
     
-    entries: tuple[WeeklySyntheticEntry, ...]
+    entries: tuple[SyntheticDeliveryEntry, ...]
     authority: ReportDemoAuthority
     description: str
     physical_execution_claimed: bool = False
@@ -131,8 +131,8 @@ class SyntheticReportFixture:
     def __post_init__(self) -> None:
         if not isinstance(self.entries, tuple):
             raise TypeError("entries must be a tuple")
-        if not all(isinstance(e, WeeklySyntheticEntry) for e in self.entries):
-            raise TypeError("all entries must be WeeklySyntheticEntry")
+        if not all(isinstance(e, SyntheticDeliveryEntry) for e in self.entries):
+            raise TypeError("all entries must be SyntheticDeliveryEntry")
         if not isinstance(self.authority, ReportDemoAuthority):
             raise TypeError("authority must be a ReportDemoAuthority")
         if not isinstance(self.description, str) or not self.description.strip():
@@ -155,7 +155,7 @@ class SyntheticReportFixture:
 
 
 @dataclass(frozen=True, slots=True)
-class WeekCoverageAssessment:
+class DeliveryCoverageAssessment:
     """Assessment result for week coverage validation."""
     
     weeks_covered: tuple[int, ...]
@@ -194,7 +194,7 @@ class SyntheticReportSummary:
 REQUIRED_WEEKS: frozenset[int] = frozenset(range(14, 25))  # W14 through W24
 
 
-def validate_weekly_entry(entry: WeeklySyntheticEntry) -> WeeklySyntheticEntry:
+def validate_delivery_entry(entry: SyntheticDeliveryEntry) -> SyntheticDeliveryEntry:
     """Validate a single weekly synthetic entry.
     
     Args:
@@ -207,8 +207,8 @@ def validate_weekly_entry(entry: WeeklySyntheticEntry) -> WeeklySyntheticEntry:
         TypeError: If entry has invalid types.
         ValueError: If entry violates synthetic-only constraints.
     """
-    if not isinstance(entry, WeeklySyntheticEntry):
-        raise TypeError("entry must be a WeeklySyntheticEntry")
+    if not isinstance(entry, SyntheticDeliveryEntry):
+        raise TypeError("entry must be a SyntheticDeliveryEntry")
     return entry
 
 
@@ -230,9 +230,9 @@ def validate_synthetic_fixture(fixture: SyntheticReportFixture) -> SyntheticRepo
     return fixture
 
 
-def assess_week_coverage(
-    entries: Sequence[WeeklySyntheticEntry],
-) -> WeekCoverageAssessment:
+def assess_delivery_coverage(
+    entries: Sequence[SyntheticDeliveryEntry],
+) -> DeliveryCoverageAssessment:
     """Assess week coverage for synthetic report.
     
     Validates:
@@ -246,17 +246,17 @@ def assess_week_coverage(
         entries: Weekly synthetic entries to assess.
         
     Returns:
-        WeekCoverageAssessment with validation results.
+        DeliveryCoverageAssessment with validation results.
     """
     if isinstance(entries, (str, bytes)) or not isinstance(entries, Sequence):
-        raise TypeError("entries must be a Sequence of WeeklySyntheticEntry")
+        raise TypeError("entries must be a Sequence of SyntheticDeliveryEntry")
     
-    weeks_seen: dict[int, WeeklySyntheticEntry] = {}
+    weeks_seen: dict[int, SyntheticDeliveryEntry] = {}
     duplicates: list[int] = []
     
     for entry in entries:
-        if not isinstance(entry, WeeklySyntheticEntry):
-            raise TypeError("each entry must be a WeeklySyntheticEntry")
+        if not isinstance(entry, SyntheticDeliveryEntry):
+            raise TypeError("each entry must be a SyntheticDeliveryEntry")
         
         if entry.week in weeks_seen:
             duplicates.append(entry.week)
@@ -317,7 +317,7 @@ def assess_week_coverage(
         and all_host_validation_passed
     )
     
-    return WeekCoverageAssessment(
+    return DeliveryCoverageAssessment(
         weeks_covered=weeks_covered,
         missing_weeks=missing,
         duplicate_weeks=duplicate_weeks,
@@ -364,7 +364,7 @@ def assess_synthetic_report(
     if not isinstance(fixture, SyntheticReportFixture):
         raise TypeError("fixture must be a SyntheticReportFixture or None")
     
-    coverage = assess_week_coverage(fixture.entries)
+    coverage = assess_delivery_coverage(fixture.entries)
     
     weeks = sorted(e.week for e in fixture.entries)
     week_start = weeks[0] if weeks else None
@@ -436,7 +436,7 @@ def build_default_synthetic_fixture(
         SyntheticReportFixture with all 11 weeks (W14-W24).
     """
     entries = tuple(
-        WeeklySyntheticEntry(
+        SyntheticDeliveryEntry(
             week=week,
             implementation_complete=True,
             host_validation_passed=True,
@@ -501,7 +501,7 @@ def build_synthetic_fixture_from_json(
             if key not in ed:
                 raise ValueError(f"entry missing required key: {key}")
         
-        entries.append(WeeklySyntheticEntry(
+        entries.append(SyntheticDeliveryEntry(
             week=ed["week"],
             implementation_complete=ed["implementation_complete"],
             host_validation_passed=ed["host_validation_passed"],

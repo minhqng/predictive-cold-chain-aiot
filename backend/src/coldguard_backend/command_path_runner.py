@@ -51,7 +51,8 @@ DEFAULT_FIXTURE_PATH = (
 )
 # The W06 harness demo capture ships Member A's real schema-3 telemetry line
 # shape; Member A's own trace tests reuse it as a template the same way.
-DEMO_CAPTURE_PATH = _ROOT / "evidence" / "A" / "W06" / "demo-command-capture.log"
+DEMO_CAPTURE_PATH = (_ROOT / "firmware" / "tools" / "fixtures"
+                     / "demo-command-capture.log")
 
 # A's W06 harness fixture uses reason=NONE for "no specific verdict";
 # Doc 02 section 32.1 reason vocabulary. An D decision whose reason_code is

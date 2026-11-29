@@ -1,4 +1,4 @@
-"""W10 feature registry loader and validator (B-W10-01).
+"""feature registry loader and validator (B-W10-01).
 
 The registry YAML is the frozen feature-schema identity. This module loads it
 strictly, validates every entry, and computes the canonical SHA-256 recorded on

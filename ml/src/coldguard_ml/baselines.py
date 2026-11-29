@@ -1,4 +1,4 @@
-"""W09 deterministic baseline replay (B-W09-01 / B-W09-02).
+"""deterministic baseline replay (B-W09-01 / B-W09-02).
 
 Two baselines are implemented over a W04 normalized capture:
 

@@ -1,4 +1,4 @@
-"""Map Member A's serial observation tokens to wire measurement sections."""
+"""Map device's serial observation tokens to wire measurement sections."""
 
 import math
 import re

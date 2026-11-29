@@ -1,4 +1,4 @@
-"""W04 evaluation interface guards (B-W04-02, B-W04-03, B-W04-04).
+"""evaluation interface guards (B-W04-02, B-W04-03, B-W04-04).
 
 These helpers freeze *shapes*, not physical constants:
 

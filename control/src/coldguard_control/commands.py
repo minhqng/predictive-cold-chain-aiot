@@ -1,4 +1,4 @@
-"""Pure remote-command validator (Member D, W03 command matrix).
+"""Pure remote-command validator (control, W03 command matrix).
 
 Wire shape follows the backend v0 command contract (``command_id``,
 ``device_id``, ``action``, ``duty``, ``created_at``, ``expires_at``,

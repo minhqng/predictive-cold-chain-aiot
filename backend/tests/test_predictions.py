@@ -1,4 +1,4 @@
-"""W14 provider tests for immutable prediction authority."""
+"""provider tests for immutable prediction authority."""
 
 import json
 from datetime import timedelta
@@ -19,7 +19,7 @@ from tests.test_experiments import run_context  # noqa: F401
 from tests.test_command_migration import (
     _downgrade, _ensure, _revision, _tables, _upgrade, _url, needs_migration_db,
 )
-from tests.test_migration_w05 import _cleanup_device
+from tests.test_migration_storage_baseline import _cleanup_device
 from tests.test_twin import _payload
 
 

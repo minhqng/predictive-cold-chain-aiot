@@ -1,4 +1,4 @@
-"""W12 operational metrics: episodes, units and real undefined status."""
+"""operational metrics: episodes, units and real undefined status."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from coldguard_ml.operational_metrics import (
 )
 
 ML_ROOT = Path(__file__).resolve().parents[1]
-W11 = ML_ROOT / "reports" / "W11"
+W11 = ML_ROOT / "tests" / "fixtures" / "xgboost-benchmark"
 REGISTRY = ML_ROOT / "feature-registry-v1.yaml"
 CONFIG = ML_ROOT / "xgb-v1-config.yaml"
 

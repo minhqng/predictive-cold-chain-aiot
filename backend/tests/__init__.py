@@ -1,1 +1,1 @@
-"""ColdGuard backend test package (Member C)."""
+"""ColdGuard backend test package ."""

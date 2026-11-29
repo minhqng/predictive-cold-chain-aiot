@@ -1,4 +1,4 @@
-"""W20 independent-review regressions with real disposable DB/filesystem boundaries."""
+"""independent-review regressions with real disposable DB/filesystem boundaries."""
 
 import json
 import os

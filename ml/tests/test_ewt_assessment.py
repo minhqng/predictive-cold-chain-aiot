@@ -1,4 +1,4 @@
-"""W12 EWT contract: arithmetic, refusals and the EWT/AIW separation."""
+"""EWT contract: arithmetic, refusals and the EWT/AIW separation."""
 
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ from coldguard_ml.ewt_assessment import (
 )
 
 ML_ROOT = Path(__file__).resolve().parents[1]
-W11_MANIFEST = ML_ROOT / "reports" / "W11" / "benchmark-manifest-W11.json"
-W06_MANIFEST = ML_ROOT / "reports" / "W06" / "timing-manifest-W06.json"
+W11_MANIFEST = ML_ROOT / "tests" / "fixtures" / "xgboost-benchmark" / "benchmark-manifest-W11.json"
+W06_MANIFEST = ML_ROOT / "tests" / "fixtures" / "timing-manifest-W06.json"
 
 
 def _cases():

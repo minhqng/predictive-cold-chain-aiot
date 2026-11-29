@@ -30,7 +30,7 @@ from integration.live_inference import (  # noqa: E402
     row_from_mapping,
 )
 
-DEFAULT_REPORT_DIR = REPO_ROOT / "runtime" / "leader" / "xgb-acceptance"
+DEFAULT_REPORT_DIR = REPO_ROOT / "runtime" / "controller" / "xgb-acceptance"
 
 
 def _write_report(report: dict, report_dir: Path) -> tuple[Path, Path]:

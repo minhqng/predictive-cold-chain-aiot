@@ -1,4 +1,4 @@
-"""W10 causal feature and door-state tests (B-W10-02 / B-W10-03)."""
+"""causal feature and door-state tests (B-W10-02 / B-W10-03)."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ from coldguard_ml.synthetic import SyntheticRunSpec, build_synthetic_run
 
 REGISTRY = load_registry()
 INDEX = {feature.feature_id: i for i, feature in enumerate(REGISTRY.features)}
-EVIDENCE = Path(__file__).resolve().parents[2] / "evidence" / "A" / "W09" / "exports" / "CG-S1-H8C-600S.json"
+EVIDENCE = Path(__file__).resolve().parents[2] / "ml" / "tests" / "fixtures" / "CG-S1-H8C-600S.json"
 
 
 def _rows(trajectory, partition=None):

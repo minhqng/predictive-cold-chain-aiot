@@ -486,7 +486,7 @@ def main(argv=None):
                         help="one-shot command ID displayed by the local Gateway console")
     parser.add_argument("--operator-approved", action="store_true",
                         help="confirm the operator authorized this specific live attempt")
-    parser.add_argument("--evidence-dir", type=Path, default=Path(__file__).resolve().parents[2] / "runtime" / "leader" / "tec200-evidence")
+    parser.add_argument("--evidence-dir", type=Path, default=Path(__file__).resolve().parents[2] / "runtime" / "controller" / "tec200-evidence")
     args = parser.parse_args(argv)
     if not args.operator_approved:
         parser.error("separate operator authorization is required")

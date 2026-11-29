@@ -48,7 +48,7 @@ from coldguard_backend.cross_team_paths import (  # noqa: E402
 from coldguard_control.types import ModelHealth  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CLOSURE_SIDECAR = ROOT_PATH / "docs" / "owner-integration" / "w13-bd-closure" / "bd-dependency-closure-20261110.json"
+CLOSURE_SIDECAR = ROOT_PATH / "backend" / "fixtures" / "bd-dependency-closure" / "bd-dependency-closure-20261110.json"
 
 
 @pytest.fixture(scope="module")

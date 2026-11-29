@@ -1,4 +1,4 @@
-"""W12 fold-scoped XGBoost gain diagnostics (B-W12-04).
+"""fold-scoped XGBoost gain diagnostics (B-W12-04).
 
 Importance is descriptive model behavior on a synthetic fixture. It is not
 physical causality, mechanism proof or source identification.

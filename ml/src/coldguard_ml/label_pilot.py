@@ -1,4 +1,4 @@
-"""W10 development-only label pilot (B-W10-04).
+"""development-only label pilot (B-W10-04).
 
 The pilot reuses the W02 label contract. It does not invent a final critical
 boundary, representative temperature or primary horizon: every spec carries

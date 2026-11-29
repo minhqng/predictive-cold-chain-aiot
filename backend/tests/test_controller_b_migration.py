@@ -1,4 +1,4 @@
-"""W18 migration proofs on an explicitly isolated disposable PostgreSQL DB.
+"""migration proofs on an explicitly isolated disposable PostgreSQL DB.
 
 Generated storage fixtures prove preservation and constraints, not D approval
 or physical acceptance. No broker, hardware or production database is used.
@@ -31,7 +31,7 @@ from coldguard_backend.twin_store import device_twin
 from tests.command_testkit import ack_bytes, cleanup_commands, make_ack, make_command, utcnow
 from tests.test_command_migration import ENV, _downgrade, _ensure, _revision, _upgrade, _url
 from tests.test_controller_b import SOFTWARE_MODEL
-from tests.test_migration_w05 import _cleanup_device
+from tests.test_migration_storage_baseline import _cleanup_device
 from tests.test_predictions import _draft
 from tests.test_twin import _payload
 

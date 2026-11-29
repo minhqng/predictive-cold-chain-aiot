@@ -1,4 +1,4 @@
-"""W12 Gate G3 precedence: software GREEN cannot override physical/data RED."""
+"""Gate G3 precedence: software GREEN cannot override physical/data RED."""
 
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ from coldguard_ml.g3_readiness import (
 
 REPO = Path(__file__).resolve().parents[2]
 ML = REPO / "ml"
-W11 = ML / "reports" / "W11" / "benchmark-manifest-W11.json"
-W08 = ML / "reports" / "W08" / "gate-b-manifest-W08.json"
-W09 = ML / "reports" / "W09" / "baseline-manifest-W09.json"
-W10 = ML / "reports" / "W10" / "feature-manifest-W10.json"
+W11 = ML / "tests" / "fixtures" / "xgboost-benchmark" / "benchmark-manifest-W11.json"
+W08 = ML / "tests" / "fixtures" / "gate-b-manifest-W08.json"
+W09 = ML / "tests" / "fixtures" / "baseline-manifest-W09.json"
+W10 = ML / "tests" / "fixtures" / "feature-manifest-W10.json"
 
 
 def _json(path: Path) -> dict:

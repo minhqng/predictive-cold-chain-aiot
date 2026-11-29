@@ -1,4 +1,4 @@
-"""Verify Member A serial input at the gateway and provider boundaries."""
+"""Verify device serial input at the gateway and provider boundaries."""
 
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -86,7 +86,7 @@ def test_invalid_or_untranslatable_source_fields(change):
 
 @pytest.mark.parametrize(("cooling", "duty"), [("OFF", 250), ("ON", 0)])
 def test_applied_state_and_duty_stay_independent(cooling, duty):
-    # Member A's own harness (firmware/tools/tests/cg_w05_harness.c) proves a
+    # Member A's own harness (firmware/tools/tests/cg_telemetry_foundation_harness.c) proves a
     # requested duty can reach the line while the output layer never engaged,
     # and that an energized output can read zero duty. Applied is not requested.
     payload = json.loads(_translate(_frame(cooling_applied=cooling, pwm_duty=duty)))

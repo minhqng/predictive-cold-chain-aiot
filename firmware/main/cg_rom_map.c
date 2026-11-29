@@ -1,7 +1,7 @@
 /*
  * ColdGuard firmware - ROM -> role mapping implementation (Member A, W02).
  *
- * The table content mirrors evidence/A/W02/sensor-rom-map.yaml. The
+ * The table content mirrors firmware/tools/fixtures/sensor-rom-map.yaml. The
  * Python source checker (firmware/tools/cg_check_firmware.py) compares
  * both files so they cannot drift apart silently.
  */

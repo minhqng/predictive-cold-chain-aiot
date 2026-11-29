@@ -1,4 +1,4 @@
-"""ColdGuard control policy core (Member D, W01-W03).
+"""ColdGuard control policy core (control, W01-W03).
 
 The package is a pure decision layer:
 
@@ -254,15 +254,15 @@ from .handover import (
 )
 from .report_demo import (
     ReportDemoAuthority,
-    WeekCoverageStatus,
-    WeeklySyntheticEntry,
+    DeliveryCoverageStatus,
+    SyntheticDeliveryEntry,
     SyntheticReportFixture,
-    WeekCoverageAssessment,
+    DeliveryCoverageAssessment,
     SyntheticReportSummary,
     REQUIRED_WEEKS,
-    validate_weekly_entry,
+    validate_delivery_entry,
     validate_synthetic_fixture,
-    assess_week_coverage,
+    assess_delivery_coverage,
     assess_synthetic_report,
     build_default_synthetic_fixture,
     build_synthetic_fixture_from_json,
@@ -463,15 +463,15 @@ __all__ = [
     "build_default_freeze_archive",
     "build_default_smoke_evidence",
     "ReportDemoAuthority",
-    "WeekCoverageStatus",
-    "WeeklySyntheticEntry",
+    "DeliveryCoverageStatus",
+    "SyntheticDeliveryEntry",
     "SyntheticReportFixture",
-    "WeekCoverageAssessment",
+    "DeliveryCoverageAssessment",
     "SyntheticReportSummary",
     "REQUIRED_WEEKS",
-    "validate_weekly_entry",
+    "validate_delivery_entry",
     "validate_synthetic_fixture",
-    "assess_week_coverage",
+    "assess_delivery_coverage",
     "assess_synthetic_report",
     "build_default_synthetic_fixture",
     "build_synthetic_fixture_from_json",

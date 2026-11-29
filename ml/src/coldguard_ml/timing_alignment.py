@@ -1,4 +1,4 @@
-"""W06 provenance-aware event alignment and command/response timing.
+"""provenance-aware event alignment and command/response timing.
 
 This module implements the Member B W06 slice (B-W06-01 … B-W06-04). It
 consumes the W04 normalized capture model for A exports and C snapshots,

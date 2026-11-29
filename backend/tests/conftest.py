@@ -12,8 +12,8 @@ from tests.command_testkit import db_engine  # noqa: F401  (registers the fixtur
 def isolate_destructive_legacy_migrations(request, monkeypatch):
     """Migration rollback proofs must not delete or downgrade campaign evidence."""
     module = request.node.path.name
-    destructive = module in {"test_migration_w02.py", "test_migration_w03.py", "test_migration_w04.py"} or (
-        module == "test_migration_w05.py" and request.node.originalname == "test_migration_0006_upgrade_and_downgrade"
+    destructive = module in {"test_migration_raw_ingest.py", "test_migration_ingest_gates.py", "test_migration_history_fences.py"} or (
+        module == "test_migration_storage_baseline.py" and request.node.originalname == "test_migration_0006_upgrade_and_downgrade"
     ) or (
         module == "test_twin.py" and request.node.originalname == "test_upgrade_keeps_populated_w03_history_without_promoting_it"
     )

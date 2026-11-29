@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RUNTIME_ROOT = REPO_ROOT / "runtime" / "leader"
+RUNTIME_ROOT = REPO_ROOT / "runtime" / "controller"
 DEFAULT_SERIAL_HINT = "303A"
 DEFAULTS = {
     "serial_port": "",

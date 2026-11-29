@@ -1,4 +1,4 @@
-"""W13 horizon engineering (B-W13-01..04): reconciliation, candidates, study.
+"""horizon engineering (B-W13-01..04): reconciliation, candidates, study.
 
 This layer reuses the W04 admission contract, the W10 label contract, the W11
 grouped benchmark and the W11 leakage audit. It does not create a second

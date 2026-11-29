@@ -308,8 +308,9 @@ def door_critical_sidecar_to_policy_views(sidecar: Mapping[str, Any]) -> list[di
 # Member D's PredictionView. No value is invented at any step.
 # ---------------------------------------------------------------------------
 
-DATASET_ROOT = _ROOT / "evidence" / "A" / "SOURCES" / "20261107" / "datasets"
-RUN_INDEX_CSV = DATASET_ROOT / "run_index.csv"
+DATASET_ROOT = (_ROOT / "ml" / "models" / "temperature-forecast-60s-demo"
+               / "training-sources")
+RUN_INDEX_CSV = DATASET_ROOT / "run-index.csv"
 #: The single physically characterized rig of the committed evidence chain
 #: (hardware_config_id CG-HW-001); caller-supplied, recorded as provenance.
 ACCEPTED_RIG_DEVICE_ID = "coldguard-001"
@@ -335,7 +336,7 @@ def load_accepted_runs() -> list[dict]:
         for row in csv.DictReader(fh):
             if not row["classification"].startswith("DATASET_ACCEPTED_"):
                 continue
-            csv_path = DATASET_ROOT / "datasets" / f"{row['run_tag']}-normalized.csv"
+            csv_path = DATASET_ROOT / f"{row['run_tag']}-normalized.csv"
             digest = hashlib.sha256(csv_path.read_bytes()).hexdigest()
             if digest != row["dataset_sha256"]:
                 raise ValueError(

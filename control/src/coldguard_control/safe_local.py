@@ -1,4 +1,4 @@
-"""Testable SAFE_LOCAL session semantics (Member D, W08).
+"""Testable SAFE_LOCAL session semantics (control, W08).
 
 SAFE_LOCAL is a device-local deterministic mode used when the remote
 control/intelligence path is unavailable or untrusted (Doc 02 section 37,

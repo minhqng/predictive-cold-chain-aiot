@@ -1,4 +1,4 @@
-"""W07 tests using the disposable provider and software-only evidence."""
+"""tests using the disposable provider and software-only evidence."""
 
 import hashlib
 import json
@@ -19,7 +19,7 @@ from coldguard_backend.main import app, get_db_engine
 from coldguard_backend.simulator import build_event, build_telemetry
 from tests.command_testkit import cleanup_commands, make_ack, make_command, utcnow
 from tests.test_command_store import _record_ack
-from tests.test_migration_w05 import _cleanup_device, _seed_schema2
+from tests.test_migration_storage_baseline import _cleanup_device, _seed_schema2
 
 
 @pytest.fixture

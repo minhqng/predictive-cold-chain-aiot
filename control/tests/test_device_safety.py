@@ -1,4 +1,4 @@
-"""W04 device/actuator safety input contract tests (05D D-W04-02).
+"""device/actuator safety input contract tests (05D D-W04-02).
 
 These tests prove the device-side safety checklist:
 * boot/reset default OFF (no automatic ON at boot);
