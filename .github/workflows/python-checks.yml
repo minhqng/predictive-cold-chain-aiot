@@ -50,9 +50,11 @@ jobs:
       - name: Collected-test floor (backend)
         run: |
           cd backend
-          COUNT=$(python -m pytest --collect-only -q | tail -n 2 | head -n 1 | grep -oE '[0-9]+')
+          python -m pytest --collect-only -q > "$RUNNER_TEMP/collect.txt" 2>&1
+          tail -n 3 "$RUNNER_TEMP/collect.txt"
+          COUNT=$(tail -n 1 "$RUNNER_TEMP/collect.txt" | grep -oE '^[0-9]+' || true)
           echo "backend collected: ${COUNT}"
-          test "${COUNT}" -ge 100
+          test -n "${COUNT}" && test "${COUNT}" -ge 100
       - name: Backend tests (providers absent skip honestly)
         run: |
           cd backend
@@ -60,9 +62,11 @@ jobs:
       - name: Collected-test floor (control)
         run: |
           cd control
-          COUNT=$(python -m pytest --collect-only -q | tail -n 2 | head -n 1 | grep -oE '[0-9]+')
+          python -m pytest --collect-only -q > "$RUNNER_TEMP/collect.txt" 2>&1
+          tail -n 3 "$RUNNER_TEMP/collect.txt"
+          COUNT=$(tail -n 1 "$RUNNER_TEMP/collect.txt" | grep -oE '^[0-9]+' || true)
           echo "control collected: ${COUNT}"
-          test "${COUNT}" -ge 40
+          test -n "${COUNT}" && test "${COUNT}" -ge 40
       - name: Control policy tests
         run: |
           cd control
@@ -89,9 +93,11 @@ jobs:
       - name: Collected-test floor (ml)
         run: |
           cd ml
-          COUNT=$(python -m pytest --collect-only -q | tail -n 2 | head -n 1 | grep -oE '[0-9]+')
+          python -m pytest --collect-only -q > "$RUNNER_TEMP/collect.txt" 2>&1
+          tail -n 3 "$RUNNER_TEMP/collect.txt"
+          COUNT=$(tail -n 1 "$RUNNER_TEMP/collect.txt" | grep -oE '^[0-9]+' || true)
           echo "ml collected: ${COUNT}"
-          test "${COUNT}" -ge 40
+          test -n "${COUNT}" && test "${COUNT}" -ge 40
       - name: ML tests
         run: |
           cd ml
