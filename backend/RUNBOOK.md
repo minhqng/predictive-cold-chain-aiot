@@ -93,23 +93,29 @@ uv run --offline --locked python - <<'PY'
 import os
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
-from coldguard_backend.config import ColdGuardConfig
-from coldguard_backend.main import _database_url
 
 explicit = os.environ.get("DATABASE_URL", "").strip()
 if not explicit:
     raise SystemExit("Set the explicit owned DATABASE_URL before network access")
+worker_names = ("POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_DB",
+                "POSTGRES_USER", "POSTGRES_PASSWORD")
+worker_env = {name: os.environ.get(name, "").strip() for name in worker_names}
+missing = [name for name in worker_names if not worker_env[name]]
+if missing:
+    raise SystemExit("Bind the worker database environment before network access: "
+                     + ",".join(missing))
 try:
     target = make_url(explicit)
-    api = make_url(_database_url())
-    workers = make_url(ColdGuardConfig.load().database_url)
 except (ArgumentError, TypeError, ValueError):
     raise SystemExit("Invalid database configuration") from None
 if (target.drivername != "postgresql+psycopg" or target.host != "127.0.0.1"
         or not target.port or not target.database or target.query):
-    raise SystemExit("Select the explicit owned direct-loopback database")
-if api != target or workers != target:
-    raise SystemExit("API and MQTT/ACK configuration target different databases")
+    raise SystemExit("Select the explicit owned direct-loopback database before network access")
+if (worker_env["POSTGRES_HOST"] != target.host
+        or worker_env["POSTGRES_PORT"] != str(target.port)
+        or worker_env["POSTGRES_DB"] != target.database
+        or worker_env["POSTGRES_USER"] != (target.username or "")):
+    raise SystemExit("API and worker configuration target different databases before network access")
 print("Database configuration correspondence checked (credentials not displayed)")
 PY
 uv run --offline --locked alembic -c alembic.ini upgrade head
