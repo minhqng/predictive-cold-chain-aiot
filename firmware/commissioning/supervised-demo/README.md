@@ -18,7 +18,7 @@ inert by design) is preserved separately and unchanged.
 
 | Item | Value |
 | --- | --- |
-| Source tree | `staging/` (153 files, complete ESP-IDF project; historical build records archived at pinned revision `15026bb`) |
+| Source tree | `staging/` (148 files, complete ESP-IDF project; historical build records archived at pinned revision `15026bb`) |
 | Generator | `firmware/tools/commissioning_build.py` (functional rename of the historical leader-owned generator) |
 | Generated | 2026-11-13T14:53:31Z |
 | Verified image | `verified-image/coldguard_firmware.bin` |
