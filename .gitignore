@@ -40,9 +40,15 @@ frontend/.next/
 # survive a clean checkout (the W02 dossier was shipped without its reboot
 # log because of this rule).
 *.log
-!evidence/**/*.log
+!**/fixtures/**/*.log
 .DS_Store
 Thumbs.db
 .idea/
-/runtime/leader/
+/runtime/
 /runtime-config.json
+
+# Generated ML analysis outputs (regenerable via ml/scripts; not tracked).
+ml/reports/
+
+# Pinned dossier replay scratch tree (firmware/tools/replay_dossier_validation.py).
+.dossier-replay/
