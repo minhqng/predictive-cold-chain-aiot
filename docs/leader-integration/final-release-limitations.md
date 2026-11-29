@@ -1,4 +1,8 @@
-# Final release limitations and technical deviations
+# Historical release limitations and technical deviations
+
+This record describes the earlier committed release. For the current
+product, see [operation](../runtime-operation.md) and
+[verification](../product-verification.md).
 
 This document records what the final release delivers, what was demonstrated on
 hardware, what was verified only in software, and where the release deviates

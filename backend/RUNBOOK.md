@@ -20,12 +20,15 @@ an agent's self-run does not prove another member's handover acceptance.
   [`ColdGuardConfig`](src/coldguard_backend/config.py). Keep real values in the
   untracked per-checkout environment/password files, never in reports or Git.
   Development placeholders are only for isolated disposable loopback fixtures.
-- [`provision-dev.sh`](../infra/mosquitto/provision-dev.sh) provisions the two
-  development device/ingest identities using the pinned image. Use it only in a
-  fresh owned checkout with no existing `passwd`/`passwd.tmp`: it reprovisions
-  files, so do not run it over someone else's credentials. Rotate existing
-  credentials only with explicit operator approval. The command-publisher
-  principal is separate and not provisioned/enabled by that development step.
+- [`provision-dev.sh`](../infra/mosquitto/provision-dev.sh) provisions
+  `device-coldguard-001`, `backend-ingest` and `backend-command` using the pinned
+  image. Supply three distinct passwords through the exported
+  `MOSQUITTO_DEVICE_PASSWORD`, `MOSQUITTO_BACKEND_PASSWORD` and
+  `MOSQUITTO_COMMAND_PASSWORD` variables. Run it from the repository root with
+  `bash infra/mosquitto/provision-dev.sh` in a fresh owned checkout. It replaces
+  `infra/mosquitto/passwd` and its temporary file. Existing credentials require
+  explicit approval to rotate. Keep command credentials out of the rehearsal
+  backend environment. The Compose backend uses only the ingest identity.
 - Keep public API access on trusted loopback. Run-registration/transition APIs
   are local operator surfaces, not authenticated public Internet APIs. Do not
   enable a command publisher, official authority or hardware during this drill.
@@ -51,11 +54,13 @@ docker compose --project-name "$PROJECT" -f infra/compose.yaml --env-file infra/
 docker compose --project-name "$PROJECT" -f infra/compose.yaml --env-file infra/.env ps
 ```
 
-The bounded wait uses the PostgreSQL **TCP** readiness healthcheck, not the
-temporary initialization socket. Any wait or authenticated Alembic failure stops
-the block before backend/subscriber startup. Readiness alone is not credential
-or schema validation; successful migration is still required. This documented
-failure gate is not a substitute for a real clean Compose execution report.
+The bounded wait uses the PostgreSQL **TCP** readiness healthcheck. Any wait
+or authenticated Alembic failure stops the block before backend/subscriber startup.
+Check broker credentials and subscription readiness after migration with the
+health and logs procedure below. For an ACK/recovery rehearsal, set
+`COLDGUARD_MQTT_INGEST=true`, `COLDGUARD_MQTT_ACK_INGEST=true` and
+`COLDGUARD_RECONCILE_COMMANDS=true` in the private Compose environment before
+starting the backend.
 
 The image includes `alembic.ini`, migration source and operator scripts. Frozen
 export/build commands still run from the clean **host Git checkout**: the runtime
@@ -69,19 +74,16 @@ Do not install or reconfigure system services without authorization.
 ## Start: provisioned native/offline route
 
 Use operator-provisioned PostgreSQL/TimescaleDB and authenticated Mosquitto on
-explicit owned loopback ports. Set `DATABASE_URL` to the dedicated direct
-`127.0.0.1` psycopg SQLAlchemy URL via the private environment. **Also set all five
-`POSTGRES_*` keys — `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`
-and `POSTGRES_PASSWORD` — to that same owned database.** HTTP, startup recovery
-and migrations prefer `DATABASE_URL`; the MQTT and ACK workers use `ColdGuardConfig.database_url`,
-derived from `POSTGRES_*`. Setting only `DATABASE_URL` leaves those workers on
-their defaults, potentially a different server. Never rely on `localhost:5432`
-fallback or change/adopt an unrelated provider to make startup pass.
+explicit owned loopback ports. Set `DATABASE_URL` in the private environment
+to a direct `127.0.0.1` SQLAlchemy URL with driver `postgresql+psycopg`, the
+explicit port, database and provisioned credentials. This URL takes precedence
+over the individual `POSTGRES_*` settings for HTTP, migrations, MQTT ingest and
+ACK ingest. Set `MQTT_HOST`, `MQTT_PORT`, `MQTT_USERNAME` and `MQTT_PASSWORD`
+for the owned broker and the `backend-ingest` identity.
 
-Set backend MQTT host/port/ingest credentials from the same owned broker. The
-configuration check below compares the API/worker URLs **without connecting**;
-it does not establish provider ownership, which must already be verified. Run
-the native block as one fail-fast Bash script/block. From `backend/`:
+Verify provider ownership first. The configuration check below validates the
+explicit connection target without connecting. Run the native commands from
+`backend/` as one fail-fast Bash block.
 
 ```sh
 set -euo pipefail
@@ -90,21 +92,24 @@ uv sync --offline --locked --extra test
 uv run --offline --locked python - <<'PY'
 import os
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 from coldguard_backend.config import ColdGuardConfig
 from coldguard_backend.main import _database_url
 
-keys = ("DATABASE_URL", "POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")
-if any(not os.environ.get(name, "").strip() for name in keys):
-    raise SystemExit("Set explicit DATABASE_URL and all POSTGRES_* bindings before network access")
+explicit = os.environ.get("DATABASE_URL", "").strip()
+if not explicit:
+    raise SystemExit("Set the explicit owned DATABASE_URL before network access")
 try:
+    target = make_url(explicit)
     api = make_url(_database_url())
     workers = make_url(ColdGuardConfig.load().database_url)
-except ValueError:
-    raise SystemExit("Invalid database configuration; stop before network access") from None
-if api.drivername != "postgresql+psycopg" or api.host != "127.0.0.1" or not api.port or not api.database or api.query:
-    raise SystemExit("Select the explicit owned direct-loopback database before network access")
-if api != make_url(os.environ["DATABASE_URL"]) or api != workers:
-    raise SystemExit("API/migration and MQTT/ACK databases differ; stop before network access")
+except (ArgumentError, TypeError, ValueError):
+    raise SystemExit("Invalid database configuration") from None
+if (target.drivername != "postgresql+psycopg" or target.host != "127.0.0.1"
+        or not target.port or not target.database or target.query):
+    raise SystemExit("Select the explicit owned direct-loopback database")
+if api != target or workers != target:
+    raise SystemExit("API and MQTT/ACK configuration target different databases")
 print("Database configuration correspondence checked (credentials not displayed)")
 PY
 uv run --offline --locked alembic -c alembic.ini upgrade head
@@ -122,9 +127,10 @@ cache; an official model/authority is not required for the software-only drill.
 
 ## Health and logs
 
-`GET /health` and the Compose backend healthcheck are **liveness only**. They do
-not prove the DB is migrated or the MQTT subscriptions are ready. Use the host
-checkout with its owned direct-loopback DB binding for the full required check:
+`GET /health` and the Compose backend healthcheck report liveness. After
+migration, use the `backend/` directory of the host checkout, its locked
+dependencies and the owned direct-loopback database binding for the full
+readiness check.
 
 ```sh
 uv run --offline --locked python scripts/check_stack.py --backend http://127.0.0.1:8000 --require-mqtt --require-ack --output ../evidence-out/runtime-readiness.json
@@ -137,10 +143,11 @@ overwritten. Read-only schema/table checks are not a physical or security
 certification. Use unique report names outside immutable packages.
 Pre-create the owned report directory. Parent-relative operator output roots are
 supported; internal artifact dot-navigation/device/alias names are still refused.
-The host `DATABASE_URL` and backend's `DATABASE_URL`/`POSTGRES_*` must identify the
-same owned DB: READY tests the explicitly supplied DB, but does not discover or
-authenticate the correspondence automatically. Startup reconciliation is reported separately
-and must be enabled for the recovery scene; it is not a generic READY gate.
+Use the same owned database for the host readiness probe and the backend.
+With a Compose backend, the host URL uses the published loopback address and
+the container uses the service name. Confirm that both reach the selected
+project database. Startup reconciliation has a separate result and must be
+enabled for the recovery scene.
 
 ```sh
 docker compose --project-name "$PROJECT" -f infra/compose.yaml --env-file infra/.env logs --no-color --tail 100 backend mosquitto postgres
@@ -157,8 +164,10 @@ Keep credentials out of shareable logs; denied broker traffic may have no raw ro
 
 The principal/topic authority is [`acl.conf`](../infra/mosquitto/acl.conf), with
 anonymous access disabled by [`mosquitto.conf`](../infra/mosquitto/mosquitto.conf).
-A device cannot publish commands; the ingest identity cannot publish. Never
-"fix" an auth failure by enabling anonymous access or widening topic ACLs.
+The device identity publishes data and reads commands for `coldguard-001`.
+The ingest identity only reads device data. The command identity only publishes
+commands for `coldguard-001`. Keep anonymous access disabled and preserve the
+topic ACLs when diagnosing authentication failures.
 
 For an explicitly provisioned TLS rehearsal, use
 [`mosquitto-tls.conf`](../infra/mosquitto/mosquitto-tls.conf) and the separate

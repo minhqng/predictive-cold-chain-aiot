@@ -1,0 +1,142 @@
+# ColdGuard verification and research
+
+## As-built hardware
+
+The [owner's wiring record](hardware-wiring.docx) is retained byte-for-byte
+(SHA-256 `7287bd731b847b9bc989ee88c2e61634dee5fb86442000dc893e2e65ce6d2205`).
+The recorded wiring uses GPIO33 for 1-Wire, GPIO21/34 for the chamber BME280
+at I²C address `0x76`, GPIO35 for the MC-38, GPIO36/37 for the 9600 8N1
+TTL485/PZEM-017 link and GPIO5/6/10 for IBT-2 PWM and paired enables. These
+assignments agree with the [firmware pin definitions](../firmware/main/coldguard_config.h).
+The wiring record covers the 3.3 V and 5 V distribution, UART RX divider,
+50 A/75 mV shunt, fuse layout and independently powered fans. Ampacity,
+calibration and physical acceptance require separate evidence.
+
+| Probe and ROM | Recorded role | Current use |
+| --- | --- | --- |
+| T1 `287088CA00000051` | Chamber center | Firmware `t_inside_c` and Temp60 chamber input |
+| T2 `28AEBF2200000006` | TEC hot side | Firmware `t_hot_side_c` and supervised thermal protection |
+| T3 `28CBE9CA00000072` | Chamber bottom | Firmware `raw_t3_c` and Temp60 chamber input |
+| SPARE `283BE5C9000000A9` | Chamber near door | Firmware `raw_spare_c`, mapped to T4 by the forecast path |
+
+Firmware labels the fourth channel SPARE and excludes it from its core
+thermal-quality rollup. The [host forecast mapping](../backend/integration/live_inference.py)
+uses that ROM as the third chamber-air input. T2 stays outside the chamber
+aggregate. The BME280 measures air inside the box and is outside the Temp60
+feature set. The as-built hardware has no dedicated cold-side probe or
+physical interlock. See [firmware profiles and safety](runtime-operation.md#firmware-profiles-and-safety)
+for the default behavior and the scope of the attended commissioning exception.
+
+The owner wiring record and the current firmware and host mappings govern
+live interpretation. The [original measurement design](01-physical-measurement-correctness-contract.md)
+and the [historical commissioning write-up](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/06-tec-commissioning-safety-and-limits.md)
+contain earlier channel assumptions.
+
+## Model contracts and limits
+
+- [Temp60 manifest](../ml/models/temperature-forecast-60s-demo/model-manifest.json),
+  [feature schema](../ml/models/temperature-forecast-60s-demo/feature-schema.json)
+  and [provenance](../ml/models/temperature-forecast-60s-demo/provenance.json).
+  Temp60 estimates the +60-second delta for chamber temperature. Its
+  classification is `EXPERIMENTAL_DEMO_ONLY`. Persistence scored better on
+  the recorded chronological holdout. The provenance record documents a
+  missing immutable trainer-to-artifact binding and a chamber-aggregation
+  discrepancy between the dataset manifest and trainer. Evidence-owner
+  approval is open. Field accuracy, comparative control benefit and production
+  eligibility require separate evidence.
+- [Synthetic risk artifact](../ml/reports/W15/model/) and
+  [experiment report](../ml/reports/W15/A3-report.md). The versioned synthetic
+  risk model supports the research pathway. It uses a separate schema and
+  objective from Temp60.
+- [Verification and experiment contract](03-verification-experiments-demo-coldguard.md)
+  describes physical and scientific acceptance criteria.
+
+## Replay the frozen research package
+
+From the repository root, run the verifier and original integrity tests with
+the locked ML environment. Set `REPLAY_OUTPUT` to an unused absolute directory
+outside the checkout.
+
+```bash
+cd ml
+uv run --locked --extra test python scripts/replay_research_evidence.py --test --out "$REPLAY_OUTPUT"
+```
+
+The replay uses the package's original contract bytes. Three
+[contract snapshots](../evidence/research-contracts/) come from source
+`181089b9b7bc679a4798a7b34524e6eceb83678a`; their SHA-256 values are
+pinned by the frozen manifest. The verifier reports declared unavailable inputs
+separately. The current specifications remain in [docs](./).
+
+## Firmware lineage and physical evidence
+
+The firmware source retains the product and supervised commissioning paths.
+Existing isolated image SHA-256 values identify the software build outputs.
+
+| Profile | Application SHA-256 |
+| --- | --- |
+| Product | `264a791fc06f06a49b8a70d08fc6445ec68a096ee81df247b49ecc8e3a7cd32e` |
+| TEC200 | `526948097c5008c1980071ef4b3a2a4363b0043ed38c047e3fa246db9245a1d1` |
+| TEC1000 | `e27ec648cd67dfc9edacf9b749dc4ad4ea9e7210de712117f9ee63ace64fd32f` |
+
+The [historical commissioning record](https://github.com/minhqng/predictive-cold-chain-aiot/blob/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/firmware/commissioning/staging-ai-final-20261113/README.md)
+documents an earlier image and its bench observations. The submitted prototype
+was demonstrated on hardware. The listed consolidated image hashes identify
+software build outputs. Physical revalidation of these images remains open
+because the submitted hardware is unavailable.
+
+## Software verification
+
+The [backend tests](../backend/tests/) cover Safe OFF, command and ACK
+lifecycle, boot reconciliation, gateway leases and authenticated operations.
+The model contract tests load the retained artifact and replay a recorded
+feature vector. Provider-dependent tests require disposable PostgreSQL and
+authenticated Mosquitto. The integrated test uses a fake serial transport,
+so its simulated applied-state feedback establishes software behavior.
+
+Run the affected backend tests from `backend/`. For the provider checks,
+start disposable loopback PostgreSQL and Mosquitto using the
+[provisioning instructions](runtime-operation.md#configure-postgresql-and-mqtt).
+Set `COLDGUARD_TEST_DATABASE_URL` to the disposable database's SQLAlchemy URL.
+Set `COLDGUARD_TEST_MQTT_HOST` and `COLDGUARD_TEST_MQTT_PORT` to the test broker,
+and set `COLDGUARD_TEST_MQTT_DEVICE_PASSWORD`,
+`COLDGUARD_TEST_MQTT_BACKEND_PASSWORD` and `COLDGUARD_TEST_MQTT_COMMAND_PASSWORD`
+to the three corresponding test principal passwords. With those providers
+absent, the provider tests report skips.
+
+```bash
+uv run --locked --extra test --extra gateway --extra inference python -m pytest -q -rs \
+  tests/test_runtime_launchers.py tests/test_runtime_config.py tests/test_boot_reconciliation.py \
+  tests/test_safe_off.py tests/test_runtime_functional_closure.py \
+  tests/test_broker_security.py tests/test_model_artifact_contract.py
+```
+
+Run the ML CLI regression from `ml/` so the subprocesses receive the locked
+XGBoost installation and ML modules. Report external-data skips separately.
+
+```bash
+uv run --locked --extra test python -m pytest -q -rs \
+  tests/test_benchmark_g3_w12.py tests/test_horizon_engineering.py tests/test_xgb_benchmark.py \
+  -k 'cli or manifest_records_w06_input'
+```
+
+The earlier combined component run recorded 2,741 passed, 12 failed and
+4 skipped. The ML CLI command and the frozen replay exercise the affected
+cases in their respective environments while preserving that original result.
+
+The supported integrated runtime is the checkout, with its firmware profiles,
+host launchers and model artifacts. The backend wheel contains the service
+package under `backend/src` and supports backend-only deployment.
+
+## Historical delivery records
+
+[Delivery ledgers](https://github.com/minhqng/predictive-cold-chain-aiot/tree/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/leader-delivery),
+[integration mapping](https://github.com/minhqng/predictive-cold-chain-aiot/tree/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/premerge)
+and [source synchronization records](https://github.com/minhqng/predictive-cold-chain-aiot/tree/15026bb72f870a9fe0d5e5e9086cffdaf86d8786/docs/owner-integration/source-sync)
+are anchored to the integrated source revision. They record contributor
+provenance, branch reconciliation and historical test scope. Use the
+qualification commands above for the current product. Scientific datasets,
+pinned contract inputs and their provenance follow their own manifests.
+
+Obtain owner approval for Temp60 and for the supervised active mode and
+TEC1000 operating envelope before enabling supervised active operation.
